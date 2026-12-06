@@ -52,6 +52,8 @@ from . import indexnow as indexnow_mod
 app.include_router(indexnow_mod.router)
 app.include_router(portal_mod.router)
 app.include_router(catalysts_mod.router)
+from . import health_tools as health_tools_mod
+app.include_router(health_tools_mod.router)   # free ad-funded health tools at /health-tools
 from . import legal as legal_mod
 from . import gate as gate_mod
 app.include_router(gate_mod.router)   # reader paywall ($4.99/month, accounts live on VigiEye)

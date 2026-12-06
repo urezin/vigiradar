@@ -520,6 +520,8 @@ def sitemap():
     try:
         from . import portal_pages, news_pages
         urls += news_pages.sitemap_urls() + portal_pages.sitemap_urls()
+        from . import health_tools
+        urls += health_tools.sitemap_urls()
     except Exception:
         pass
     urls += [(f"/calendar/{e['slug']}", "weekly", "0.7") for e in load_events() if e["status"] != "past"]
