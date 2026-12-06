@@ -15,6 +15,7 @@ Three kinds of item, shown together and sorted into four sections
             publisher, date and link ONLY. No summary or text is copied.
 """
 from __future__ import annotations
+from . import llm_router
 
 import hashlib
 import json
@@ -410,7 +411,7 @@ def _ai_brief(text: str) -> dict | None:
         return None
     try:
         import anthropic
-        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        client = llm_router.client(settings.anthropic_api_key)
         msg = client.messages.create(model=settings.anthropic_model, max_tokens=500,
                                      messages=[{"role": "user", "content": _CO_PROMPT.format(text=text[:9000])}])
         raw = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")

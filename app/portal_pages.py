@@ -18,6 +18,7 @@ Admin (X-Admin-Token): /admin/portal/ingest, /admin/portal/status,
 /admin/portal/analyse, /admin/portal/send-daily
 """
 from __future__ import annotations
+from . import llm_router
 
 import re
 
@@ -815,7 +816,7 @@ def _claude_json(system: str, prompt: str, max_tokens: int = 1800) -> dict | Non
     if not settings.anthropic_api_key:
         return None
     import anthropic
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     msg = client.messages.create(model=settings.anthropic_model, max_tokens=max_tokens, system=system,
                                  messages=[{"role": "user", "content": prompt}])
     raw = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")

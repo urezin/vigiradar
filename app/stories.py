@@ -8,6 +8,7 @@ the item means for regulatory, PV, quality or market-access teams. Stored in `po
 keyed by "<u|n|c>:<item id>". Items without a story fall back to their short summary.
 """
 from __future__ import annotations
+from . import llm_router
 
 import html as _html
 import json
@@ -137,7 +138,7 @@ def write_cp(item: dict, base: dict) -> dict | None:
     from .articles import _parse_json
     facts = "\n".join([base.get("headline") or "", base.get("dek") or "", *(base.get("body") or []),
                         *("- " + t for t in base.get("takeaways") or []), "Summary: " + (item.get("summary") or "")])
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     prompt = _CP_PROMPT.format(publisher=item.get("publisher") or "", country=item.get("country") or "",
                                date=item.get("date") or "", title=item.get("title") or "", facts=facts[:6000])
     data = None
@@ -251,7 +252,7 @@ def write_one(r: dict) -> dict | None:
     src = _source_text(r.get("url"))
     if not src and len(r.get("summary") or "") < 60:
         return None                      # nothing to report from
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     msg = client.messages.create(
         model=settings.anthropic_model, max_tokens=1600, system=_SYSTEM,
         messages=[{"role": "user", "content": _PROMPT.format(

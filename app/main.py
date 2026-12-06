@@ -27,6 +27,15 @@ from . import (store, ingest as ingest_mod, digest as digest_mod, emailer,
 log = logging.getLogger("vigiradar")
 
 app = FastAPI(title="VigiEye", version="0.1.0")
+
+
+@app.get("/usage-status", include_in_schema=False)
+def usage_status(key: str = ""):
+    """AI usage and spend for the morning report (key-protected, aggregate numbers only)."""
+    from . import llm_router
+    if not llm_router.key_ok(key):
+        raise HTTPException(status_code=404)
+    return llm_router.usage_report()
 from .adsense import AdSenseMiddleware
 # Google AdSense on public pages only (never inside the workspace, admin or APIs); serves /ads.txt
 app.add_middleware(AdSenseMiddleware, exclude=("/app", "/hub", "/compliance", "/medical-monitoring", "/medical-literature",

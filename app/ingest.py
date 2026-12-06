@@ -8,6 +8,7 @@ Trigger it from the /admin/ingest endpoint or a scheduled job (Render Cron).
 Designed to be safe to run repeatedly — dedup on item id makes it idempotent.
 """
 from __future__ import annotations
+from . import llm_router
 
 import logging
 import re
@@ -166,7 +167,7 @@ def translate_titles(limit: int = 200, batch: int = 25) -> dict:
             .where(and_(u.c.country.in_(sorted(_NON_EN)), not_(u.c.mode.like("%~")), u.c.mode != "irrelevant", u.c.mode != "seed"))
             .order_by(u.c.date.desc()).limit(limit))]
     import anthropic
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     for k in range(0, len(rows), batch):
         chunk = rows[k:k + batch]
         items = "\n".join(f'{i}. [{r["authority"]}] {r["title"]}' for i, r in enumerate(chunk))

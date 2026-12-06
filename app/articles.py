@@ -12,6 +12,7 @@ company statements. Every article lists the records it was built from, and is la
 AI-assisted VigiEye editorial.
 """
 from __future__ import annotations
+from . import llm_router
 
 import hashlib
 import json
@@ -133,7 +134,7 @@ def _claude(prompt: str, max_tokens: int = 3600) -> dict | None:
     if not settings.anthropic_api_key:
         return None
     import anthropic
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     msg = client.messages.create(model=settings.anthropic_model, max_tokens=max_tokens, system=_SYSTEM,
                                  messages=[{"role": "user", "content": prompt}])
     raw = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
@@ -352,7 +353,7 @@ def _parse_json(raw: str) -> dict:
 
 def _cp_claude(prompt: str, max_tokens: int = 4200) -> dict | None:
     import anthropic
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     last = None
     for attempt in range(2):
         msg = client.messages.create(model=settings.anthropic_model, max_tokens=max_tokens, system=_CP_SYSTEM,

@@ -6,6 +6,7 @@ sent from here; links point to CompePharma (COMPEPHARMA_URL). Subscribers are ke
 table so a CompePharma sign-up never adds anyone to VigiEye's list.
 """
 from __future__ import annotations
+from . import llm_router
 
 import hashlib
 import hmac
@@ -221,7 +222,7 @@ def render_social_kit() -> tuple[str, str]:
     if not lines:
         return "", ""
     import anthropic
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+    client = llm_router.client(settings.anthropic_api_key)
     msg = client.messages.create(model=settings.anthropic_model, max_tokens=2000,
                                  messages=[{"role": "user", "content": _SOCIAL_PROMPT.format(arts="\n".join(lines))}])
     raw = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")

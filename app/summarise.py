@@ -11,6 +11,7 @@ Uses Anthropic when ANTHROPIC_API_KEY is set; otherwise falls back to the
 deterministic keyword heuristic so the pipeline runs end-to-end without a key.
 """
 from __future__ import annotations
+from . import llm_router
 
 import json
 import logging
@@ -54,7 +55,7 @@ def summarise_item(item: dict, default_subject: str = "") -> dict:
         return _fallback(item, default_subject)
     try:
         import anthropic
-        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        client = llm_router.client(settings.anthropic_api_key)
         msg = client.messages.create(
             model=settings.anthropic_model,
             max_tokens=800,
