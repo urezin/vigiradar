@@ -264,7 +264,14 @@ def is_paid(email: str | None) -> bool:
     return paid
 
 
+# Paywall switch. Off by default since 2026-12-06: every article is free to read and the site
+# earns from AdSense instead. Set PAYWALL=on to bring the $4.99/month gate back without a code change.
+PAYWALL_ON = os.environ.get("PAYWALL", "off").strip().lower() in ("on", "1", "true", "yes")
+
+
 def can_read(request: Request) -> bool:
+    if not PAYWALL_ON:
+        return True
     return is_crawler(request) or is_paid(reader(request))
 
 
@@ -343,8 +350,8 @@ def gated(request: Request, lead_html: str, rest_html: str, source: str = "artic
 
 
 def ld(obj: dict) -> dict:
-    """Add the paywalled-content markup to one JSON-LD article object."""
-    return {**obj, **LD_GATED}
+    """Add the paywalled-content markup to one JSON-LD article object (only while the paywall is on)."""
+    return {**obj, **LD_GATED} if PAYWALL_ON else obj
 
 
 # --- reader list (who signed up where) -----------------------------------------------------------------
