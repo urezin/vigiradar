@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Intake Tracker: Daily Water Goal Calculator and Drink Log | Free</title>
+<meta name="description" content="Free water intake tracker: work out a daily fluid goal from your weight and activity, log drinks in one tap and see your streak. No sign-up, data stays on your phone.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* VOICE: friendly, plain; IDEA: a glass that fills; PICTURE: the live glass with ripple level
+   COLOUR+TYPE: deep water blue, pale aqua, coral accent; Figtree; LAYOUT: one phone column, tool first, explainer below */
+:root{color-scheme:light dark;--bg:light-dark(#F3F9FB,#0E1A1F);--card:light-dark(#FFFFFF,#16262D);--ink:light-dark(#0B3443,#E3F1F5);--soft:light-dark(#4F6B75,#9DB6BE);--water:#2A9DC9;--deep:#13708F;--acc:#FF7A59;--line:light-dark(#DCEBF0,#24383F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Figtree',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.top b{font-size:22px}.top span{color:var(--soft);font-size:14px}
+.hero{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center}
+.glass{position:relative;height:200px}.glass svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:clamp(34px,9vw,46px);font-weight:700;line-height:1}.big small{font-size:18px;color:var(--soft);font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick button{display:grid;gap:2px;place-items:center;font-weight:600}.quick button span{font-size:12px;color:var(--soft);font-weight:400}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}.log li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.log li button{min-height:36px;padding:4px 10px;font-size:13px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px}
+.bars div{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--soft)}
+.bars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--water);min-height:3px}
+.bars i.hit{background:var(--deep)}
+.f{display:grid;gap:4px}.f label{font-size:14px;color:var(--soft)}.f input,.f select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ad-banner{position:fixed;left:0;right:0;bottom:0;height:56px;display:grid;place-items:center;font-size:11px;color:var(--soft);background:var(--card);border-top:1px solid var(--line)}
+article{margin-top:22px;display:grid;gap:10px}article h2{font-size:22px;margin-top:8px}article p{margin:0}
+footer{margin-top:24px;font-size:14px}footer a{color:var(--deep)}
+.pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+</style>
+<div class="wrap">
+  <div class="top"><b>Water Intake Tracker</b><span id="streak"></span></div>
+
+  <div class="card">
+    <div class="hero">
+      <div class="glass" aria-hidden="true"><svg viewBox="0 0 140 200"><defs><clipPath id="cup"><path d="M18 10 H122 L108 190 H32 Z"/></clipPath></defs>
+        <path d="M18 10 H122 L108 190 H32 Z" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>
+        <g clip-path="url(#cup)"><rect id="lvl" x="0" y="190" width="140" height="200" fill="var(--water)" opacity=".85"/>
+        <path id="wave" d="M0 190 Q17.5 182 35 190 T70 190 T105 190 T140 190 V400 H0Z" fill="var(--deep)" opacity=".35"/></g></svg></div>
+      <div style="display:grid;gap:6px">
+        <div class="big"><span id="amt">0</span> <small>/ <span id="goal">2000</span> ml</small></div>
+        <div id="pct" class="note">0% of today's goal</div>
+        <button id="undo">Undo last drink</button>
+      </div>
+    </div>
+    <div class="quick" id="quick"></div>
+    <div class="row"><input id="custom" type="number" inputmode="numeric" min="10" max="2000" placeholder="Other amount (ml)" style="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px"><button id="addc" class="pri">Add</button></div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><h3>Today</h3><ul class="log" id="log"></ul></div>
+  <div class="card" style="margin-top:14px"><h3>Last 7 days</h3><div class="bars" id="bars"></div><p class="note">Darker bars are days you reached your goal.</p></div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Your daily goal</h3>
+    <div class="grid2">
+      <div class="f"><label for="wt">Body weight (kg)</label><input id="wt" type="number" inputmode="decimal" min="25" max="250" value="70"></div>
+      <div class="f"><label for="act">Exercise today (minutes)</label><input id="act" type="number" inputmode="numeric" min="0" max="600" value="0"></div>
+      <div class="f"><label for="clim">Weather</label><select id="clim"><option value="0">Mild</option><option value="300">Hot</option><option value="500">Very hot or humid</option></select></div>
+      <div class="f"><label for="unit">Show cups as</label><select id="unit"><option value="250">250 ml glass</option><option value="330">330 ml can or bottle</option><option value="500">500 ml bottle</option></select></div>
+    </div>
+    <p class="note" id="calc"></p>
+    <div class="row"><input id="manual" type="number" inputmode="numeric" min="500" max="6000" placeholder="Or set your own goal (ml)" style="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px"><button id="setg">Set goal</button></div>
+    <p class="note">This is a general estimate for healthy adults, not medical advice. If you have kidney or heart problems, are pregnant or breastfeeding, or have been told to limit fluids, follow your doctor's advice instead.</p>
+  </div>
+
+  <article>
+    <h2>How much water do you need a day?</h2>
+    <p>There is no single number that suits everyone. The European Food Safety Authority sets adequate total water intakes of about 2.0 litres a day for adult women and 2.5 litres for adult men, counting water from food as well as drinks. Food usually provides around a fifth of that, so most of it comes from what you drink.</p>
+    <p>This tracker starts from a simple rule of thumb of about 30 to 35 ml per kilogram of body weight, then adds extra for exercise and hot weather, because you lose more water through sweat. Treat the result as a starting point and adjust it to how you feel.</p>
+    <h2>What counts towards your intake?</h2>
+    <p>Water, milk, tea, coffee and other drinks all count. Coffee and tea have a mild diuretic effect, but for regular drinkers the fluid they provide still outweighs it. Fruit, vegetables, soups and yoghurt also contribute water.</p>
+    <h2>Signs you may need to drink more</h2>
+    <p>Feeling thirsty, dark yellow urine, headaches, tiredness and dizziness can be signs of mild dehydration. Pale straw-coloured urine is a simple everyday check that you are drinking enough. Older adults may feel less thirsty, so a regular routine helps.</p>
+    <h2>Can you drink too much?</h2>
+    <p>Yes. Drinking very large amounts in a short time, especially during long endurance events, can dilute the salt in your blood. Spread drinks through the day and drink to thirst during exercise rather than forcing large volumes.</p>
+    <h2>Tips for building the habit</h2>
+    <p>Keep a bottle in sight, drink a glass with each meal, and log each drink here with one tap. Your streak and seven-day chart show whether the habit is sticking. Everything you log stays on your device.</p>
+  </article>
+  <footer><a href="https://vigi-eye.com/health-tools">More free health tools</a></footer>
+</div>
+<div id="ad-banner" aria-label="Advertisement">Ad</div>
+<script>
+{
+const KEY='water.v1';const $=id=>document.getElementById(id);
+let S={wt:70,act:0,clim:0,unit:250,manual:0,days:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>S.days[dk()]||(S.days[dk()]={log:[],goal:goalCalc()});
+function goalCalc(){if(S.manual>=500)return S.manual;return Math.round((S.wt*33+S.act/30*350+(+S.clim))/50)*50}
+const total=d=>(d&&d.log||[]).reduce((a,b)=>a+b.ml,0);
+let lastShown=0;function showInterstitial(){/* store builds: AdMob interstitial at a natural break, max once per 3 minutes */}
+function add(ml){const t=today();t.goal=goalCalc();const before=total(t);t.log.push({ml,at:Date.now()});save();render();if(before<t.goal&&total(t)>=t.goal&&Date.now()-lastShown>180000){lastShown=Date.now();showInterstitial()}}
+function streak(){let n=0,d=new Date();if(total(S.days[dk(d)])<(S.days[dk(d)]||{}).goal)d.setDate(d.getDate()-1);while(true){const x=S.days[dk(d)];if(x&&total(x)>=x.goal){n++;d.setDate(d.getDate()-1)}else break}return n}
+function render(){const t=today();t.goal=goalCalc();const a=total(t),g=t.goal,p=Math.min(1,a/g);
+$('amt').textContent=a;$('goal').textContent=g;$('pct').textContent=Math.round(a/g*100)+'% of today\'s goal'+(a>=g?' · goal reached':'');
+const y=190-180*p;$('lvl').setAttribute('y',y);$('wave').setAttribute('transform','translate(0,'+(y-190)+')');
+const st=streak();$('streak').textContent=st?st+'-day streak':'';
+const u=+S.unit;$('quick').innerHTML=[[u/2,'Half'],[u,'1 cup'],[u*2,'2 cups'],[500,'Bottle']].map(([ml,l])=>'<button data-ml="'+ml+'">'+ml+' ml<span>'+l+'</span></button>').join('');
+$('log').innerHTML=t.log.length?t.log.slice().reverse().map((e,i)=>{const d=new Date(e.at);return '<li><span>'+d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')+' · '+e.ml+' ml</span><button data-del="'+(t.log.length-1-i)+'" aria-label="Remove">Remove</button></li>'}).join(''):'<li class="note">No drinks logged yet today. Tap a cup above.</li>';
+const bars=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const x=S.days[dk(d)];const v=total(x),gg=(x&&x.goal)||goalCalc();bars.push('<div><i class="'+(v>=gg&&v?'hit':'')+'" style="height:'+Math.max(3,Math.min(100,v/gg*100))+'px"></i>'+'MTWTFSS'[(d.getDay()+6)%7]+'</div>')}$('bars').innerHTML=bars.join('');
+$('calc').textContent='Suggested goal: '+goalCalc()+' ml a day'+(S.manual>=500?' (your own setting)':' (about 33 ml per kg, plus extra for exercise and heat)')+'.';
+$('wt').value=S.wt;$('act').value=S.act;$('clim').value=S.clim;$('unit').value=S.unit;}
+$('quick').onclick=e=>{const b=e.target.closest('button');if(b)add(+b.dataset.ml)};
+$('addc').onclick=()=>{const v=+$('custom').value;if(v>=10&&v<=2000){add(v);$('custom').value=''}};
+$('undo').onclick=()=>{const t=today();t.log.pop();save();render()};
+$('log').onclick=e=>{const b=e.target.closest('button[data-del]');if(!b)return;today().log.splice(+b.dataset.del,1);save();render()};
+['wt','act','clim','unit'].forEach(id=>$(id).onchange=()=>{const v=+$(id).value;if(!isNaN(v)){S[id]=v;save();render()}});
+$('setg').onclick=()=>{const v=+$('manual').value;S.manual=(v>=500&&v<=6000)?v:0;$('manual').value='';save();render()};
+render();
+}
+</script>
+</body>
+</html>

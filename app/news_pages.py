@@ -404,7 +404,7 @@ def _secbar(active: str | None = None) -> str:
         links.append(f'<a class="{"on" if on else ""}" style="--c:{c}" href="{href}">{_e(label)}</a>')
     for href, label, c, key in (("/analysis", "Analysis & opinion", "#0f172a", "analysis"), ("/safety", "Safety hub", "#be123c", "safety"), ("/guidelines", "Guidelines", "#6d28d9", "guidelines"),
                                 ("/pdufa", "PDUFA", "#0369a1", "pdufa"), ("/approvals", "Approvals", "#0369a1", "approvals"),
-                                ("/calendar", "Calendar", "#0f766e", "calendar")):
+                                ("/calendar", "Calendar", "#0f766e", "calendar"), ("/health-tools", "Free health tools", "#16a34a", "health-tools")):
         links.append(f'<a class="{"on" if active == key else ""}" style="--c:{c}" href="{href}">{label}</a>')
     return f'<nav class="secbar" aria-label="Sections"><div class="wrap">{"".join(links)}</div></nav>'
 

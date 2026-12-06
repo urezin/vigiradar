@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intermittent Fasting Timer: 16:8, 18:6 and 14:10 Fasting Tracker | Free</title>
+<meta name="description" content="Free intermittent fasting timer for 16:8, 18:6, 14:10 and 20:4. Start and end fasts in one tap, see your progress ring, history and streak. No sign-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: calm, matter-of-fact; IDEA: a clock face that fills as the fast runs; PICTURE: the live progress ring
+   COLOUR+TYPE: night indigo, warm amber eating window; Manrope; LAYOUT: one phone column, timer first, explainer below */
+:root{color-scheme:light dark;--bg:light-dark(#F6F5FB,#12111C);--card:light-dark(#FFFFFF,#1C1A2A);--ink:light-dark(#1F1B3A,#ECEAF6);--soft:light-dark(#5E5A78,#A7A3C2);--fast:#5B4FD6;--eat:#F0A830;--line:light-dark(#E4E1F2,#2C2943)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Manrope',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--eat);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.top b{font-size:22px}.top span{color:var(--soft);font-size:14px}
+.ring{position:relative;width:min(280px,80vw);aspect-ratio:1;margin:4px auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+.ring .t{font-size:clamp(36px,11vw,48px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ring .s{font-size:14px;color:var(--soft)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.plans button[aria-pressed=true]{background:var(--fast);border-color:var(--fast);color:#fff;font-weight:700}
+.main{background:var(--fast);border-color:var(--fast);color:#fff;font-weight:700;font-size:17px;min-height:52px}
+.main.end{background:var(--eat);border-color:var(--eat);color:#2a1c00}
+.times{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--soft)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hist li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.ok{color:var(--fast);font-weight:700}
+.edit{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.edit input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px}
+#ad-banner{position:fixed;left:0;right:0;bottom:0;height:56px;display:grid;place-items:center;font-size:11px;color:var(--soft);background:var(--card);border-top:1px solid var(--line)}
+article{margin-top:22px;display:grid;gap:10px}article h2{font-size:22px;margin-top:8px}article p{margin:0}
+footer{margin-top:24px;font-size:14px}footer a{color:var(--fast)}
+</style>
+<div class="wrap">
+  <div class="top"><b>Fasting Timer</b><span id="streak"></span></div>
+  <div class="card">
+    <div class="plans" id="plans"></div>
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--fast)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg>
+      <div class="mid"><div class="s" id="state">Not fasting</div><div class="t" id="clock">0:00:00</div><div class="s" id="sub">Tap Start when you finish eating</div></div></div>
+    <div class="times"><span id="tStart">Started: not yet</span><span id="tGoal">Goal: 16 h</span></div>
+    <button class="main" id="btn">Start fast</button>
+    <div class="edit" id="editRow" hidden><label for="startAt" class="note">Started earlier? Set the start time:</label><input id="startAt" type="datetime-local"><button id="saveStart">Save</button></div>
+  </div>
+  <div class="stats" style="margin-top:14px" id="stats"></div>
+  <div class="card" style="margin-top:14px"><h3>Recent fasts</h3><ul class="hist" id="hist"></ul></div>
+  <p class="note" style="margin-top:12px">General wellbeing information, not medical advice. Fasting is not suitable for everyone, including people who are pregnant or breastfeeding, under 18, have diabetes or take glucose-lowering medicine, or have a history of eating disorders. Check with your doctor first if you have a health condition.</p>
+
+  <article>
+    <h2>What is intermittent fasting?</h2>
+    <p>Intermittent fasting means eating within a set window of time and not eating outside it. It changes when you eat rather than what you eat. The most common pattern is 16:8: a 16-hour fast, often overnight, followed by an 8-hour eating window.</p>
+    <h2>Popular fasting schedules</h2>
+    <p><strong>14:10</strong> is a gentle start, for example finishing dinner at 20:00 and eating again at 10:00. <strong>16:8</strong> is the most widely used routine. <strong>18:6</strong> narrows the eating window further, and <strong>20:4</strong> leaves a four-hour window. Many people build up gradually from 12 or 14 hours.</p>
+    <h2>What does the research say?</h2>
+    <p>Studies suggest time-restricted eating can help some people lower their overall calorie intake, and for weight loss it tends to perform about as well as ordinary calorie reduction rather than better. Results vary between people, and the long-term evidence is still developing. What you eat in your eating window still matters.</p>
+    <h2>What can you drink while fasting?</h2>
+    <p>Water, black coffee and plain tea are generally fine and do not add meaningful calories. Drinks with sugar, milk or other calories end a strict fast. Staying hydrated helps with hunger in the first days.</p>
+    <h2>Tips for sticking with it</h2>
+    <p>Start the timer when you finish your last meal, include sleep in your fasting hours, and break the fast with a balanced meal. If you feel unwell, dizzy or very weak, end the fast. Your history and streak here show how consistent you have been, and the data stays on your device.</p>
+  </article>
+  <footer><a href="https://vigi-eye.com/health-tools">More free health tools</a></footer>
+</div>
+<div id="ad-banner" aria-label="Advertisement">Ad</div>
+<script>
+{
+const KEY='fast.v1';const $=id=>document.getElementById(id);
+let S={plan:16,start:null,hist:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const PLANS=[[14,'14:10'],[16,'16:8'],[18,'18:6'],[20,'20:4']];
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const hm=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{weekday:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let lastShown=0;function showInterstitial(){/* store builds: AdMob interstitial at a natural break, max once per 3 minutes */}
+function renderPlans(){$('plans').innerHTML=PLANS.map(([h,l])=>'<button aria-pressed="'+(S.plan===h)+'" data-h="'+h+'">'+l+'</button>').join('')}
+$('plans').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.plan=+b.dataset.h;save();renderPlans();tick();renderStats()};
+function tick(){const goal=S.plan*3600000;$('tGoal').textContent='Goal: '+S.plan+' h';
+if(S.start){const el=Date.now()-S.start,p=Math.min(1,el/goal);$('arc').setAttribute('stroke-dashoffset',(276.5*(1-p)).toFixed(1));$('arc').setAttribute('stroke',el>=goal?'var(--eat)':'var(--fast)');
+$('state').textContent=el>=goal?'Goal reached':'Fasting';$('clock').textContent=fmt(el);$('sub').textContent=el>=goal?'+'+fmt(el-goal)+' beyond goal':fmt(goal-el)+' to go';
+$('tStart').textContent='Started: '+hm(S.start);$('btn').textContent='End fast';$('btn').classList.add('end');$('editRow').hidden=false}
+else{$('arc').setAttribute('stroke-dashoffset','276.5');$('state').textContent='Not fasting';$('clock').textContent='0:00:00';$('sub').textContent='Tap Start when you finish eating';$('tStart').textContent='Started: not yet';$('btn').textContent='Start fast';$('btn').classList.remove('end');$('editRow').hidden=true}}
+$('btn').onclick=()=>{if(S.start){const end=Date.now(),hrs=(end-S.start)/3600000;if(hrs>=0.25)S.hist.unshift({s:S.start,e:end,plan:S.plan});S.hist=S.hist.slice(0,200);S.start=null;save();renderStats();if(Date.now()-lastShown>180000){lastShown=Date.now();showInterstitial()}}else{S.start=Date.now();save()}tick()};
+$('saveStart').onclick=()=>{const v=$('startAt').value;if(!v)return;const t=new Date(v).getTime();if(t&&t<Date.now()&&Date.now()-t<72*3600000){S.start=t;save();tick()}};
+function streak(){let n=0;const days=new Set(S.hist.filter(h=>(h.e-h.s)/3600000>=h.plan).map(h=>new Date(h.e).toDateString()));const d=new Date();if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function renderStats(){const wk=S.hist.filter(h=>Date.now()-h.e<7*864e5);const avg=wk.length?wk.reduce((a,h)=>a+(h.e-h.s),0)/wk.length/3600000:0;const hit=wk.filter(h=>(h.e-h.s)/3600000>=h.plan).length;
+$('stats').innerHTML=[[wk.length,'fasts this week'],[avg?avg.toFixed(1)+' h':'–','average length'],[hit+'/'+wk.length,'goals reached']].map(([v,l])=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+const st=streak();$('streak').textContent=st?st+'-day streak':'';
+$('hist').innerHTML=S.hist.length?S.hist.slice(0,10).map(h=>{const hrs=(h.e-h.s)/3600000;return '<li><span>'+hm(h.s)+' → '+hm(h.e)+'</span><span class="'+(hrs>=h.plan?'ok':'')+'">'+hrs.toFixed(1)+' h'+(hrs>=h.plan?' ✓':'')+'</span></li>'}).join(''):'<li class="note">Your completed fasts will appear here.</li>'}
+renderPlans();tick();renderStats();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
