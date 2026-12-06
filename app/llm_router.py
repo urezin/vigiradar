@@ -10,6 +10,11 @@ Env:
   GEMINI_MODEL     default "gemini-flash-latest".
   LLM_PROVIDER     "auto" (default: Gemini, then Claude on error), "gemini"
                    (never fall back to paid Claude), or "anthropic".
+  GEMINI_DAILY_BUDGET_USD  daily cap on estimated Gemini spend (default 3);
+                   past it calls go to Claude ("auto") or fail ("gemini").
+  GEMINI_PRICE_IN / GEMINI_PRICE_OUT  USD per 1M tokens for the estimate
+                   (default 0.75 / 3.75, Gemini Flash paid tier, Dec 2026);
+                   GEMINI_FREE=1 counts Gemini as $0.
   ANTHROPIC_ADMIN_KEY  optional sk-ant-admin key: exact Claude API spend in
                    usage_report() from Anthropic's cost report.
 
@@ -55,7 +60,10 @@ def _load() -> dict:
 
 def _record(provider: str, model: str, tin: int, tout: int, ok: bool = True) -> None:
     usd = 0.0
-    if provider == "anthropic":
+    if provider == "gemini" and os.getenv("GEMINI_FREE", "0").lower() not in ("1", "true", "yes"):
+        usd = (tin * float(os.getenv("GEMINI_PRICE_IN", "0.75"))
+               + tout * float(os.getenv("GEMINI_PRICE_OUT", "3.75"))) / 1e6
+    elif provider == "anthropic":
         pin, pout = next((p for k, p in _PRICES.items() if k in (model or "")), _PRICES["sonnet"])
         usd = (tin * pin + tout * pout) / 1e6
     with _lock:
@@ -106,7 +114,8 @@ class _Gemini:
         if not text.strip():
             raise RuntimeError(f"empty Gemini reply ({cand.get('finishReason')})")
         um = data.get("usageMetadata") or {}
-        tin, tout = um.get("promptTokenCount", 0), um.get("candidatesTokenCount", 0)
+        tin = um.get("promptTokenCount", 0)
+        tout = um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)  # thinking is billed
         _record("gemini", self.model, tin, tout)
         return SimpleNamespace(
             content=[SimpleNamespace(type="text", text=text)],
@@ -122,7 +131,13 @@ class _Messages:
     def create(self, **kw):
         prov = os.getenv("LLM_PROVIDER", "auto").lower()
         gkey = os.getenv("GEMINI_API_KEY", "")
-        if gkey and prov in ("auto", "gemini"):
+        budget = float(os.getenv("GEMINI_DAILY_BUDGET_USD", "3"))
+        spent = _load().get(_today(), {}).get("gemini", {}).get("usd", 0.0)
+        if gkey and prov in ("auto", "gemini") and spent >= budget:
+            log.warning("Gemini daily budget $%.2f reached", budget)
+            if prov == "gemini":
+                raise RuntimeError("Gemini daily budget reached")
+        elif gkey and prov in ("auto", "gemini"):
             try:
                 return _Gemini(gkey, os.getenv("GEMINI_MODEL", "gemini-flash-latest")).create(**kw)
             except Exception as exc:
@@ -199,6 +214,7 @@ def usage_report() -> dict:
         "gemini_enabled": bool(os.getenv("GEMINI_API_KEY")),
         "provider_mode": os.getenv("LLM_PROVIDER", "auto"),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-flash-latest"),
+        "gemini_daily_budget_usd": float(os.getenv("GEMINI_DAILY_BUDGET_USD", "3")),
         "counted_since": min(data) if data else None,
         "yesterday": agg([yday]), "today": agg([today]),
         "month_to_date": agg([d for d in data if d.startswith(month)]),
