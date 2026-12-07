@@ -1,6 +1,6 @@
 {
   "name": "core10-pilates",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "description": "Core10 Pilates Android/iOS app (Capacitor wrapper around www/index.html)",
   "dependencies": {
