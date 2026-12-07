@@ -51,7 +51,7 @@ jobs:
         working-directory: mobile/core10/android
         run: |
           echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          ./gradlew --no-daemon bundleRelease \
+          ./gradlew --no-daemon bundleRelease assembleRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
@@ -61,6 +61,11 @@ jobs:
         with:
           name: core10-test-apk
           path: mobile/core10/android/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('mobile/core10/android/app/build/outputs/apk/release/*.apk') != '' }}
+        with:
+          name: core10-store-apk-signed
+          path: mobile/core10/android/app/build/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         if: ${{ hashFiles('mobile/core10/android/app/build/outputs/bundle/release/*.aab') != '' }}
         with:
