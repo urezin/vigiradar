@@ -1,0 +1,6 @@
+{
+  "appId": "com.pqra.core10",
+  "appName": "Core10 Pilates",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ff5a6e" }
+}
