@@ -7,7 +7,7 @@
 <meta name="description" content="Free Pilates at home: 28-day mat and wall Pilates plan, 10-20 minute guided workouts with animated moves, voice cues and progress tracking. No subscription.">
 <meta name="theme-color" content="#ff5a6e">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday coach: warm, energetic, calm when you move
    IDEA a Pilates studio card: coral mat, lilac wall, one figure that shows every move
@@ -23,6 +23,31 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-s
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+html.cine{color-scheme:dark;--bg:#0c0911;--ink:#fbf8ff;--mut:#a79fbd;--line:#2a2338;--card:#17121f;--acc2:#ff7a8b;--lil:#1f1830;--leg:#b9aef5;--far:#4f4483;--mat:#5c2436;--wall:#211a33;--floor:#120e1b}
+html.cine body{background:radial-gradient(120% 60% at 50% -10%,#2b1530 0%,#0c0911 60%) fixed}
+html.cine h1,html.cine .sec h2,html.cine .ptop h2,html.cine .done .big,html.cine .sh h2{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+html.cine .sec h2{font-size:22px}
+html.cine .hero{background:radial-gradient(90% 70% at 50% 38%,#ff5a6e 0%,#a3264a 42%,#2a0f2b 82%,#170b1d 100%);box-shadow:0 20px 50px -20px #ff5a6e88}
+html.cine .hero h1{font-size:clamp(40px,12vw,60px);line-height:.95}
+html.cine .hero .stage{background:radial-gradient(70% 80% at 50% 70%,#1a0f24e6 0%,#1a0f24b3 55%,#1a0f2466 100%)}
+html.cine .go{background:linear-gradient(90deg,#fff,#ffe7c2);box-shadow:0 8px 30px -6px #ffc83d99}
+html.cine nav{background:#0c0911e6;backdrop-filter:blur(10px)}
+html.cine .pstage{background:radial-gradient(70% 80% at 50% 80%,#3a1f3f 0%,#140f1d 75%)}
+html.cine #pl{background:radial-gradient(100% 60% at 50% 0%,#2b1530,#0c0911 70%)}
+.coach{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:20px;background:var(--card)}
+.coach i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;color:#1d1631;background:conic-gradient(from 200deg,#ffc83d,#ff5a6e,#8b7cf6,#ffc83d)}
+.coach b{display:block;font-size:13px;color:var(--mut);font-weight:600}.coach p{margin:2px 0 0;font-size:17px;font-weight:600;line-height:1.35}
+.posters{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
+.poster{flex:0 0 46%;max-width:200px;aspect-ratio:3/4.2;scroll-snap-align:start;border-radius:22px;position:relative;overflow:hidden;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+.poster .mini{position:absolute;inset:8px 0 40% 0}
+.poster b{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:24px;line-height:1;position:relative}
+.poster small{position:relative;opacity:.85;font-size:13px}
+.poster[aria-current=true]::after{content:'Your plan';position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;background:#fff;color:#1d1631;border-radius:99px;padding:3px 9px}
+.mind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mind button{border-radius:20px;padding:14px;text-align:left;min-height:96px;background:linear-gradient(150deg,#2a5d8f,#1b2f57);color:#fff}
+.mind button:nth-child(2){background:linear-gradient(150deg,#6b4bd1,#2b1d5c)}
+.mind b{display:block;font-size:17px}.mind small{opacity:.85}
+.orb{width:min(46vw,180px);aspect-ratio:1;border-radius:50%;margin:40px auto;background:radial-gradient(circle at 35% 30%,#fff7,transparent 40%),radial-gradient(circle,#8b7cf6,#ff5a6e);box-shadow:0 0 60px #8b7cf688;transition:transform 4s ease-in-out;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;text-align:center}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 .gw{animation:pulse 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -110,7 +135,7 @@ nav svg{width:24px;height:24px}
 .fav{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none}
 .fav[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
 .breath{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:color-mix(in srgb,var(--acc) 22%,transparent);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink);pointer-events:none;transition:transform 4s ease-in-out}
-.breath.in{transform:scale(1.45)}.breath[hidden]{display:none}.ptips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.ptips li{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--mut)}.ptips li::before{content:'';flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--acc)}.ptips li.mu{color:var(--ink);font-weight:600}.ptips li.mu::before{background:var(--sun)}
+.breath.in{transform:scale(1.45)}.breath[hidden]{display:none}.seq li[hidden]{display:none}.ptips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.ptips li{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--mut)}.ptips li::before{content:'';flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--acc)}.ptips li.mu{color:var(--ink);font-weight:600}.ptips li.mu::before{background:var(--sun)}
 .rep{font-weight:700;color:var(--acc2);font-size:15px;margin-top:4px;min-height:1.4em}
 textarea.code{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
 </style>
@@ -123,10 +148,15 @@ textarea.code{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;bo
   <div class="chips" id="hChips"></div>
   <button class="go" id="hGo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span id="hGoT">Start today's workout</span></button>
  </div>
+ <div class="coach" id="coach"></div>
  <div class="week" id="week"></div>
  <div class="wkbar" id="wkbar"></div>
  <div class="sec"><h2>In today's session</h2><span id="seqN"></span></div>
  <ul class="seq" id="seq"></ul>
+ <div class="sec"><h2>Programs</h2><span>28 days each</span></div>
+ <div class="posters" id="posters"></div>
+ <div class="sec"><h2>Mind</h2><span>Guided breathing</span></div>
+ <div class="mind"><button id="mBox"><b>Box breathing</b><small>3 min · focus and calm</small></button><button id="mSleep"><b>Wind down</b><small>4 min · 4-7-8 for sleep</small></button></div>
  <div class="sec"><h2>Quick workouts</h2><span>Any day</span></div>
  <div class="rail" id="rail"></div>
  <button class="build" id="buildB"><div class="mini" id="buildF"></div><span><b>Build your workout</b><small>Pick body areas, time and intensity</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -319,7 +349,7 @@ const label=f=>(FOCI.find(x=>x[0]===f)||[,f])[1];
 
 // ===== storage (imports v1)
 const KEY='core10.v2';
-let S={ob:false,goal:'core',level:1,equip:'wall',mins:10,sound:true,voice:true,start:null,done:{},log:[],ads:0,fav:[],mine:[],energy:{},wgoal:60,slow:false,fullcue:false,vmode:'coach',vrate:1,vname:'',restx:1,workx:0,prep:5,ghost:true,glow:true,scene:true,amb:false};
+let S={ob:false,goal:'core',level:1,equip:'wall',mins:10,sound:true,voice:true,start:null,done:{},log:[],ads:0,fav:[],mine:[],energy:{},wgoal:60,slow:false,fullcue:false,vmode:'coach',vrate:1,vname:'',restx:1,workx:0,prep:5,ghost:true,glow:true,scene:true,amb:false,look:'cine',music:'off'};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{const r=localStorage.getItem(KEY);if(r){S=Object.assign(S,JSON.parse(r));S.fav=S.fav||[];S.mine=S.mine||[];S.energy=S.energy||{};if(S.voice===false&&!S.vmodeSet)S.vmode='off'}else{const o=localStorage.getItem('core10.v1');if(o){const v=JSON.parse(o);Object.assign(S,{level:v.level||1,equip:v.equip||'wall',sound:v.sound!==false,start:v.start||null,done:v.done||{},log:v.log||[],ob:true});save()}}}catch(e){}
 const dkey=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -416,13 +446,14 @@ function renderToday(){const t=today(),ex=exOf(t.steps);
  $('hGo').onclick=()=>preview(t.steps,'Day '+t.d+': '+$('hTitle').textContent,t.d);
  $('seqN').textContent=ex.length+' moves';
  $('seq').innerHTML=t.steps.map((s,i)=>s.rest?'':'<li><div class="mini" data-x="'+s.ex.id+'"></div><div><b>'+s.ex.n+'</b><small>'+(i===0?'Warm-up':i===t.steps.length-1?'Cool-down':s.ex.mu)+'</small></div><em>'+s.s+' s</em></li>').join('');
- $('seq').querySelectorAll('.mini').forEach(m=>fig(m,BY[m.dataset.x]));
+ if(ex.length>4&&!renderToday.all){[...$('seq').children].forEach((li,i)=>{if(i>=4)li.hidden=true});$('seq').insertAdjacentHTML('beforeend','<li style="display:block;padding:0"><button class="btn" id="seqAll" style="width:100%">Show all '+ex.length+' moves</button></li>');$('seqAll').onclick=()=>{renderToday.all=true;renderToday()}}
+ $('seq').querySelectorAll('li:not([hidden]) .mini').forEach(m=>fig(m,BY[m.dataset.x]));
  const base=t.d-((t.d-1)%7);const wd=['M','T','W','T','F','S','S'];const st=pd(S.start||dkey());
  $('week').innerHTML=Array.from({length:7},(_,i)=>{const d=base+i;if(d>28)return'<div></div>';const dt=new Date(st);dt.setDate(dt.getDate()+d-1);return'<div class="'+(S.done[d]?'dn':'')+(d===t.d?' td':'')+'"><span>'+'SMTWTFS'[dt.getDay()]+'</span><b>'+(S.done[d]?'✓':d)+'</b></div>'}).join('');
  $('streakN').textContent=streak();
  seg($('energy'),[['low','Low'],['ok','Normal'],['high','High']],t.en,v=>{S.energy={[dkey()]:v};save();renderToday();toast(v==='low'?'Shorter, gentler session today.':v==='high'?'Longer session today. Go for it.':'Normal session today.')});
  const wm=weekMin();$('wkbar').innerHTML='<span>This week</span><i><b style="width:'+Math.min(100,wm/S.wgoal*100).toFixed(0)+'%"></b></i><span><b style="color:var(--ink)">'+wm+'</b>/'+S.wgoal+' min</span>';
- renderMine()}
+ renderMine();renderCoach();renderPosters()}
 const QUICK=[['core',10,'Core blast'],['glutes',12,'Glutes and legs'],['back',10,'Posture fix'],['full',15,'Full body'],['wall',10,'Wall Pilates'],['recovery',8,'Evening stretch']];
 function renderRail(){$('rail').innerHTML=QUICK.map(([f,m,n],i)=>'<button class="qc" data-i="'+i+'"><div class="mini"></div><b>'+n+'</b><small>'+m+' min · '+(f==='wall'?'needs a wall':label(f))+'</small></button>').join('');
  $('rail').querySelectorAll('.qc').forEach(b=>{const [f]=QUICK[b.dataset.i];const ex=f==='wall'?BY.wplank:pool(f)[0]||BY.bridge;fig(b.querySelector('.mini'),f==='recovery'?BY.lunge:ex)})}
@@ -485,7 +516,7 @@ $('flame').onclick=()=>go('prog');
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)}
 
 // ===== settings
-$('openSet').onclick=()=>{const d=$('dlg');d.innerHTML='<div class="sh"><h2>Settings</h2><div class="lbl">Goal</div><div class="seg" id="sG"></div><div class="lbl">Level</div><div class="seg" id="sL"></div><div class="lbl">Equipment</div><div class="seg" id="sE"></div><div class="lbl">Daily time (week 1)</div><div class="seg" id="sM"></div><h3 style="margin:18px 0 4px">Voice coach</h3><div class="seg" id="sV"></div><div class="lbl">Voice</div><select id="sVn" class="sel" aria-label="Coach voice"></select><div class="lbl">Speaking speed</div><div class="seg" id="sVr"></div><button class="btn" id="sVt" style="width:100%;margin:2px 0 8px">Test the voice</button><div class="lbl">Beeps</div><div class="seg" id="sS"></div><div class="lbl">Calm background sound</div><div class="seg" id="sA"></div><h3 style="margin:18px 0 4px">Workout timing</h3><div class="lbl">Get-ready time</div><div class="seg" id="sP"></div><div class="lbl">Move length</div><div class="seg" id="sW"></div><div class="lbl">Rest length</div><div class="seg" id="sRl"></div><h3 style="margin:18px 0 4px">Display</h3><div class="lbl">Demo speed</div><div class="seg" id="sT"></div><div class="lbl">Target pose guide</div><div class="seg" id="sGh"></div><div class="lbl">Highlight worked muscles</div><div class="seg" id="sGl"></div><div class="lbl">Studio background</div><div class="seg" id="sSc"></div>'+(CP('LocalNotifications')?'<div class="lbl">Daily reminder</div><div class="seg" id="sN"></div>':'')+'<div class="row" style="margin-top:6px"><button class="btn" id="sR">Restart 28 days</button><button class="btn pri" id="sX">Done</button></div><p class="note" style="margin-top:14px">Core10 is free and funded by ads. Your progress stays on this device; nothing is sent anywhere. General fitness guidance, not medical advice: stop if anything hurts.</p></div>';
+$('openSet').onclick=()=>{const d=$('dlg');d.innerHTML='<div class="sh"><h2>Settings</h2><div class="lbl">Goal</div><div class="seg" id="sG"></div><div class="lbl">Level</div><div class="seg" id="sL"></div><div class="lbl">Equipment</div><div class="seg" id="sE"></div><div class="lbl">Daily time (week 1)</div><div class="seg" id="sM"></div><h3 style="margin:18px 0 4px">Voice coach</h3><div class="seg" id="sV"></div><div class="lbl">Voice</div><select id="sVn" class="sel" aria-label="Coach voice"></select><div class="lbl">Speaking speed</div><div class="seg" id="sVr"></div><button class="btn" id="sVt" style="width:100%;margin:2px 0 8px">Test the voice</button><div class="lbl">Beeps</div><div class="seg" id="sS"></div><div class="lbl">Workout music</div><div class="seg" id="sA"></div><h3 style="margin:18px 0 4px">Workout timing</h3><div class="lbl">Get-ready time</div><div class="seg" id="sP"></div><div class="lbl">Move length</div><div class="seg" id="sW"></div><div class="lbl">Rest length</div><div class="seg" id="sRl"></div><h3 style="margin:18px 0 4px">Display</h3><div class="lbl">Look</div><div class="seg" id="sLk"></div><div class="lbl">Demo speed</div><div class="seg" id="sT"></div><div class="lbl">Target pose guide</div><div class="seg" id="sGh"></div><div class="lbl">Highlight worked muscles</div><div class="seg" id="sGl"></div><div class="lbl">Studio background</div><div class="seg" id="sSc"></div>'+(CP('LocalNotifications')?'<div class="lbl">Daily reminder</div><div class="seg" id="sN"></div>':'')+'<div class="row" style="margin-top:6px"><button class="btn" id="sR">Restart 28 days</button><button class="btn pri" id="sX">Done</button></div><p class="note" style="margin-top:14px">Core10 is free and funded by ads. Your progress stays on this device; nothing is sent anywhere. General fitness guidance, not medical advice: stop if anything hurts.</p></div>';
  seg($('sG'),Object.entries(GOALS).map(([k,v])=>[k,v[0]]),S.goal,v=>{S.goal=v;save()});
  seg($('sL'),[[1,'Beginner'],[2,'Intermediate'],[3,'Advanced']],S.level,v=>{S.level=+v;save()});
  seg($('sE'),[['mat','Mat only'],['wall','Mat + wall']],S.equip,v=>{S.equip=v;save()});
@@ -494,7 +525,8 @@ $('openSet').onclick=()=>{const d=$('dlg');d.innerHTML='<div class="sh"><h2>Sett
  loadVoices();$('sVn').innerHTML='<option value="">Device default</option>'+VOICES.map(v=>'<option'+(v.name===S.vname?' selected':'')+'>'+esc(v.name)+'</option>').join('');$('sVn').onchange=e=>{S.vname=e.target.value;save()};
  seg($('sVr'),[[0.85,'Slow'],[1,'Normal'],[1.15,'Fast']],S.vrate,v=>{S.vrate=+v;save()});
  $('sVt').onclick=()=>{const m=S.vmode;if(m==='off')S.vmode='coach';say('Hi, I am your Core10 coach. Breathe in, and lengthen the spine. Exhale, and draw the belly in.');S.vmode=m};
- seg($('sA'),[['1','On'],['0','Off']],S.amb?'1':'0',v=>{S.amb=v==='1';save()});
+ seg($('sA'),[['off','Off'],['calm','Calm'],['beat','Beat']],S.music||(S.amb?'calm':'off'),v=>{S.music=v;S.amb=false;save()});
+ seg($('sLk'),[['cine','Cinematic'],['bright','Bright']],S.look,v=>{S.look=v;save();applyLook()});
  seg($('sP'),[[5,'5 s'],[10,'10 s'],[15,'15 s']],S.prep,v=>{S.prep=+v;save()});
  seg($('sW'),[[-10,'Shorter'],[0,'Normal'],[10,'Longer']],S.workx,v=>{S.workx=+v;save()});
  seg($('sRl'),[[0.7,'Short'],[1,'Normal'],[1.5,'Long']],S.restx,v=>{S.restx=+v;save()});
@@ -525,8 +557,13 @@ let AC=null;function beep(f,dur,v){if(!S.sound)return;try{AC=AC||new (window.Aud
 let VOICES=[];function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}}try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 function say(t,keep){if(S.vmode==='off'||!t)return;try{if(!keep)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=S.vrate||1;u.lang='en-GB';const v=VOICES.find(x=>x.name===S.vname);if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const coach=()=>S.vmode==='coach';
-let AMB=null;function ambient(on){try{if(!on){if(AMB){AMB.g.gain.setTargetAtTime(0,AMB.c.currentTime,.4);const a=AMB;setTimeout(()=>{try{a.o.forEach(x=>x.stop())}catch(e){}},1500);AMB=null}return}
- if(!S.amb||AMB)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC,g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;g.gain.value=0;g.gain.setTargetAtTime(.035,c.currentTime,1.5);f.connect(g).connect(c.destination);
+function beat(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC,master=c.createGain();master.gain.value=.12;master.connect(c.destination);let n=0;const bass=[55,55,65.4,49];
+ const hit=(type,t)=>{if(type==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(master);o.start(t);o.stop(t+.26)}
+  else if(type==='h'){const b=c.createBuffer(1,c.sampleRate*.05,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=7000;g.gain.value=.25;s.buffer=b;s.connect(f).connect(g).connect(master);s.start(t)}
+  else{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=bass[Math.floor(n/8)%4];g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(master);o.start(t);o.stop(t+.3)}};
+ const step=60/100/2;const iv=setInterval(()=>{const t=c.currentTime+.05;if(n%4===0)hit('k',t);if(n%2===1)hit('h',t);if(n%4===2)hit('b',t);n++},step*1000);BEAT={iv,master}}catch(e){}}
+let AMB=null,BEAT=null;function ambient(on,force){try{if(!on){if(BEAT){clearInterval(BEAT.iv);BEAT=null}if(AMB){AMB.g.gain.setTargetAtTime(0,AMB.c.currentTime,.4);const a=AMB;setTimeout(()=>{try{a.o.forEach(x=>x.stop())}catch(e){}},1500);AMB=null}return}
+ const mode=force||S.music||(S.amb?'calm':'off');if(mode==='off'||AMB||BEAT)return;if(mode==='beat'){beat();return}AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC,g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;g.gain.value=0;g.gain.setTargetAtTime(.035,c.currentTime,1.5);f.connect(g).connect(c.destination);
  const o=[174.6,220,261.6,329.6].map((hz,i)=>{const x=c.createOscillator();x.type=i%2?'triangle':'sine';x.frequency.value=hz;x.detune.value=(i-1.5)*4;const lg=c.createGain();lg.gain.value=.25;x.connect(lg).connect(f);x.start();return x});AMB={c,g,o}}catch(e){}}
 const CHEER=['Nice and steady.','Great control.','Keep breathing.','You are doing great.','Strong and long.','Smooth movement, well done.','Stay with it.','Lovely form.'];
 const cheer=()=>CHEER[Math.floor(Math.random()*CHEER.length)];
@@ -625,9 +662,25 @@ $('bkB').onclick=()=>{let code='';try{code=btoa(unescape(encodeURIComponent(JSON
 $('bkR').onclick=()=>{const d=$('dlg');d.innerHTML='<div class="sh"><h2>Restore progress</h2><p class="note">Paste your backup code. This replaces the progress on this phone.</p><textarea class="code" id="rsT" aria-label="Backup code"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="rsC">Cancel</button><button class="btn pri" id="rsY">Restore</button></div></div>';d.showModal();$('rsC').onclick=()=>d.close();
  $('rsY').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('rsT').value.trim()))));if(!o||!Array.isArray(o.log))throw 0;S=Object.assign(S,o);save();d.close();refresh();toast('Progress restored: '+S.log.length+' sessions')}catch(e){toast('That code is not valid. Check it was copied in full.')}}};
 
+// ===== v4: cinematic look, coach, programs, mind, music
+function applyLook(){document.documentElement.classList.toggle('cine',S.look==='cine');try{document.querySelector('meta[name=theme-color]').content=S.look==='cine'?'#0c0911':'#ff5a6e'}catch(e){}}
+const COACH=['Every rep is a vote for the person you are becoming.','Ten focused minutes beat an hour you never start.','Strong is quiet. Control every inch of the move.','Breathe deep, stand tall, own your space.','You do not need motivation. You need the first rep.','Consistency is the most attractive habit there is.','Your core holds you up all day. Give it ten minutes back.','Slow is smooth, smooth is strong.','Show up for yourself today. Future you is watching.','Long spine, soft shoulders, fierce focus.'];
+function renderCoach(){const n=Math.floor((Date.now()-new Date(2026,0,1))/864e5);const st=streak();const line=st>=3?'Day '+st+' in a row. '+COACH[n%COACH.length]:COACH[n%COACH.length];$('coach').innerHTML='<i>M</i><div><b>Coach Mara · today</b><p>'+line+'</p></div>'}
+const PROGS=[['core','Core Ignite',['#ff5a6e','#7a1736'],'hundred'],['tone','Sculpt & Lift',['#ff8a3d','#7a2c12'],'skick'],['posture','Stand Tall',['#3d8bff','#14305e'],'swan'],['calm','Calm Flow',['#8b7cf6','#2b1d5c'],'lunge']];
+function renderPosters(){$('posters').innerHTML=PROGS.map(([g,n,c,x])=>'<button class="poster" data-g="'+g+'" aria-current="'+(S.goal===g)+'" style="background:linear-gradient(170deg,'+c[0]+' 0%,'+c[1]+' 70%,#0c0911 100%)"><div class="mini" data-x="'+x+'"></div><b>'+n+'</b><small>'+GOALS[g][1]+'</small></button>').join('');
+ $('posters').querySelectorAll('.mini').forEach(m=>fig(m,BY[m.dataset.x]))}
+$('posters').onclick=e=>{const b=e.target.closest('.poster');if(!b)return;const g=b.dataset.g;if(g===S.goal){go('plan');return}const d=$('dlg');const pr=PROGS.find(x=>x[0]===g);
+ d.innerHTML='<div class="sh"><div class="dfig"></div><h2>'+pr[1]+'</h2><p style="margin:6px 0">'+GOALS[g][1]+'. 28 days, built around your level and time. Day 1 starts today; your history and milestones stay.</p><div class="row"><button class="btn" id="pgC">Not now</button><button class="btn pri" id="pgY">Start this program</button></div></div>';
+ d.showModal();fig(d.querySelector('.dfig'),BY[pr[3]],true);$('pgC').onclick=()=>d.close();$('pgY').onclick=()=>{S.goal=g;S.start=dkey();S.done={};save();d.close();refresh();toast(pr[1]+' starts today.');say('Welcome to '+pr[1]+'. Let us begin.')}};
+function breathe(kind){const d=$('dlg');const cfg=kind==='box'?{n:'Box breathing',ph:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]],min:3}:{n:'Wind down',ph:[['Breathe in',4],['Hold',7],['Breathe out slowly',8]],min:4};
+ let i=0,left=cfg.min*60,t0=null,tm=null,on=true;d.innerHTML='<div class="sh" style="text-align:center"><h2>'+cfg.n+'</h2><p class="note" id="brL">'+cfg.min+':00</p><div class="orb" id="orb">Ready</div><p class="note">Sit or lie comfortably. Follow the circle and the voice.</p><button class="btn pri" id="brX" style="width:100%">End</button></div>';d.showModal();ambient(true,'calm');
+ const stepB=()=>{if(!on||!d.open){stop();return}const [lab,sec]=cfg.ph[i%cfg.ph.length];const o=$('orb');if(!o){stop();return}o.textContent=lab;o.style.transitionDuration=sec+'s';o.style.transform=/in/i.test(lab)?'scale(1.22)':/out/i.test(lab)?'scale(.82)':o.style.transform;if(i<cfg.ph.length*2||lab!=='Hold')say(lab+(sec>=6?'. '+sec+' counts':''));i++;left-=sec;$('brL').textContent=Math.max(0,Math.floor(left/60))+':'+String(Math.max(0,left%60)).padStart(2,'0');if(left<=0){say('Well done. Notice how you feel.');o.textContent='Well done';stop();logMind(cfg);return}tm=setTimeout(stepB,sec*1000)};
+ const stop=()=>{on=false;clearTimeout(tm);ambient(false)};$('brX').onclick=()=>{stop();d.close()};d.addEventListener('close',stop,{once:true});tm=setTimeout(stepB,800)}
+function logMind(cfg){S.log.push({date:dkey(),name:cfg.n,min:cfg.min,f:{recovery:cfg.min*60},t:new Date().getHours()});save()}
+$('mBox').onclick=()=>breathe('box');$('mSleep').onclick=()=>breathe('sleep');
 // ===== start
 window.__core10={EX,build,dayInfo,S:()=>S,GOALS,buildCustom,weekMin};
-renderRail();fig($('buildF'),BY.bridge);const h=(location.hash||'').slice(1);go(SCR[h]?h:'today');if(!S.ob)onboard();nativeInit();adsInit();
+applyLook();renderRail();fig($('buildF'),BY.bridge);const h=(location.hash||'').slice(1);go(SCR[h]?h:'today');if(!S.ob)onboard();nativeInit();adsInit();
 }
 </script>
 </body>
