@@ -296,7 +296,7 @@ dialog::backdrop{background:rgba(20,12,40,.55)}
 .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .conf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-</style>
+@media(min-width:760px){#app,#pl{max-width:880px}.pstage{height:clamp(300px,44vh,560px)}#pl .cue{font-size:20px;line-height:1.4}#pl .ptips li{font-size:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}@media(min-width:900px) and (orientation:landscape){#app{max-width:1100px}#pl{max-width:1240px;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:32px}#pl>.segs,#pl>.ptop{grid-column:1/-1}#pl>.pstage{grid-column:1;grid-row:3/5;height:auto;min-height:0}#pl>div:nth-child(4){grid-column:2;grid-row:3;align-self:center}#pl>.ctl{grid-column:2;grid-row:4}}</style>
 <div id="pl" role="dialog" aria-label="Workout player">
  <div class="segs" id="segs"></div>
  <div class="ptop"><h2 id="pName">Move</h2><button class="x" id="pX" aria-label="End workout"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
