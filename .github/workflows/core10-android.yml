@@ -29,13 +29,13 @@ jobs:
         run: |
           npx cap add android
           npx @capacitor/assets generate --android --iconBackgroundColor '#ff5a6e' --splashBackgroundColor '#ff5a6e' || echo "asset generation skipped"
-      - name: Configure AdMob app ID and version
+      - name: Configure manifest (paid, no ads; text-to-speech) and version
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4782116626518435~1642508168"/>\n    </application>#' $M
-          grep -q "AD_ID" $M || sed -i 's#</manifest>#    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>\n</manifest>#' $M
+          sed -i '/AD_ID/d; /gms.ads.APPLICATION_ID/d' $M
+          grep -q "TTS_SERVICE" $M || sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n</manifest>#' $M
           G=android/app/build.gradle
-          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"2.0.${{ github.run_number }}\"/" $G
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"6.2.${{ github.run_number }}\"/" $G
           grep -n "versionCode\|versionName" $G
           node scripts/android-health.cjs
           grep -n "health\|minSdk" $M android/variables.gradle || true
