@@ -37,6 +37,8 @@ jobs:
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"2.0.${{ github.run_number }}\"/" $G
           grep -n "versionCode\|versionName" $G
+          node scripts/android-health.cjs
+          grep -n "health\|minSdk" $M android/variables.gradle || true
           npx cap sync android
       - name: Build test APK
         working-directory: mobile/core10/android

@@ -1,6 +1,6 @@
 {
   "name": "core10-pilates",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "private": true,
   "description": "Core10 Pilates Android/iOS app (Capacitor wrapper around www/index.html)",
   "dependencies": {
@@ -8,10 +8,14 @@
     "@capacitor/core": "9.1.0",
     "@capacitor-community/admob": "9.0.0",
     "@capacitor/app": "9.0.2",
-    "@capacitor/local-notifications": "9.0.0"
+    "@capacitor/local-notifications": "9.0.0",
+    "@capgo/capacitor-health": "9.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "9.1.0",
     "@capacitor/assets": "^3.0.5"
+  },
+  "scripts": {
+    "postinstall": "node scripts/patch-health.cjs"
   }
 }
