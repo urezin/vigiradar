@@ -8,7 +8,7 @@ with sync_playwright() as p:
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.goto(URL);pg.wait_for_timeout(600);pg.evaluate(close)
   n=pg.locator('.need').count();print('cards',n)
-  if n!=8:fails.append('card count')
+  if n!=13:fails.append('card count')
   for i in range(n):
     pg.evaluate(close);pg.locator('.need').nth(i).scroll_into_view_if_needed();pg.locator('.need').nth(i).click();pg.wait_for_timeout(250)
     name=pg.locator('#dlg h2').inner_text();pg.locator('#nG').click();pg.wait_for_timeout(250)
@@ -20,7 +20,7 @@ with sync_playwright() as p:
     if not ok:fails.append(name)
     pg.wait_for_timeout(300);pg.locator('.done .btn').last.click();pg.wait_for_timeout(400)
   logn=pg.evaluate("window.__core10.S().log.length");print('log',logn)
-  if logn!=8:fails.append('log')
+  if logn!=13:fails.append('log')
   if errs:fails.append(str(errs[:2]))
   b.close()
 print('FAILED',fails)

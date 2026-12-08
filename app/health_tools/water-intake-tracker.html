@@ -23,6 +23,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>.ai{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,#ffc83d,#ff5a6e,#8b7cf6) border-box;border:1.5px solid transparent;margin:14px 0}
+.aitag{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--acc)}.airow{display:flex;gap:8px}.airow input{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.airow button{width:46px;background:var(--acc);color:#fff;border:0;display:grid;place-items:center}.aichips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.aichips button{flex:none;min-height:34px;padding:4px 12px;border-radius:99px;font-size:13px}
+.aiout{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--bg);line-height:1.5}.aidots{display:flex;gap:5px}.aidots i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:aid 1s infinite}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}@keyframes aid{50%{opacity:1;transform:translateY(-4px)}0%,100%{opacity:.3}}
+.c10bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin:-4px 0 10px}.c10bar a{color:var(--soft);text-decoration:none;font-weight:600}.c10bar a b{color:var(--acc)}
+.c10more{margin-top:28px}.c10more h2{margin-bottom:10px}.c10more .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.c10more a{display:block;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600}.c10more a small{display:block;font-weight:400;color:var(--soft);font-size:13px}</style>
 </head>
 <body>
 <style>
@@ -46,6 +52,7 @@ footer{margin-top:24px;font-size:14px}footer a{color:var(--deep)}
 .pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
 </style>
 <div class="wrap">
+  <div class="c10bar"><a href="/health-tools"><b>Core10</b> Health · free apps</a><a href="/health-tools">All apps →</a></div>
   <div class="top"><b>Water Intake Tracker</b><span id="streak"></span></div>
 
   <div class="card">
@@ -81,6 +88,9 @@ footer{margin-top:24px;font-size:14px}footer a{color:var(--deep)}
   </div>
 
   <article>
+<div class="card ai" id="aiBox"><div class="aitag"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10.5l-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2z" fill="currentColor"/></svg>Ask the AI hydration coach</div>
+<form class="airow" id="aiF"><input id="aiQ" maxlength="300" autocomplete="off" placeholder="e.g. I weigh 70 kg and run 3 times a week" aria-label="Ask the AI hydration coach"><button aria-label="Ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+<div class="aichips" id="aiC"><button type="button">How much water do I need?</button><button type="button">Does coffee count?</button><button type="button">I forget to drink at work</button><button type="button">Hot weather tips</button></div><div class="aiout" id="aiR" hidden></div><p class="note" style="margin:0">General wellness tips from AI, not medical advice.</p></div>
     <h2>How much water do you need a day?</h2>
     <p>There is no single number that suits everyone. The European Food Safety Authority sets adequate total water intakes of about 2.0 litres a day for adult women and 2.5 litres for adult men, counting water from food as well as drinks. Food usually provides around a fifth of that, so most of it comes from what you drink.</p>
     <p>This tracker starts from a simple rule of thumb of about 30 to 35 ml per kilogram of body weight, then adds extra for exercise and hot weather, because you lose more water through sweat. Treat the result as a starting point and adjust it to how you feel.</p>
@@ -126,6 +136,20 @@ $('log').onclick=e=>{const b=e.target.closest('button[data-del]');if(!b)return;t
 $('setg').onclick=()=>{const v=+$('manual').value;S.manual=(v>=500&&v<=6000)?v:0;$('manual').value='';save();render()};
 render();
 }
+</script>
+<div class="wrap" style="padding-top:0"><div class="c10more"><h2>More free Core10 Health apps</h2><div class="g"><a href="/health-tools/core10-pilates">Core10 Pilates<small>Voice-guided Pilates, 15 targeted sessions</small></a><a href="/health-tools/water-intake-tracker">Water tracker<small>Daily goal and drink log</small></a><a href="/health-tools/intermittent-fasting-timer">Fasting timer<small>16:8 and more, with streaks</small></a></div></div>
+</div>
+<script>
+{const URL_=(/vigi-eye\.com|core10health\.com/.test(location.host)?'':'https://vigi-eye.com')+'/api/health-ai';const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function ask(q){q=(q||'').trim();if(q.length<2)return;const box=$('aiR');box.hidden=false;box.innerHTML='<div class="aidots"><i></i><i></i><i></i></div>';
+let r=null;try{let ctx={};try{ctx=JSON.parse(localStorage.getItem('water.v1')||'{}');delete ctx.days;delete ctx.hist}catch(e){}
+const c=new AbortController();const t=setTimeout(()=>c.abort(),9000);const res=await fetch(URL_,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({app:'water',q,lang:(navigator.language||'en').slice(0,2),ctx}),signal:c.signal});clearTimeout(t);if(res.ok)r=await res.json()}catch(e){}
+if(r&&r.crisis){box.innerHTML='<b>You don\'t have to go through this alone.</b> Please reach out now to someone you trust, a local crisis line or your emergency number.';return}
+if(r&&r.care){box.innerHTML='Fasting isn\'t a good fit if you have, or have had, an eating disorder. Please talk to a doctor or a specialist support service.';return}
+if(!r||!r.reply){box.innerHTML='The AI coach is busy right now. The guide below answers the most common questions.';return}
+box.innerHTML='<div>'+esc(r.reply)+'</div>';if(r.ml){const b=document.createElement('button');b.textContent='Use '+r.ml+' ml as my daily goal';b.onclick=()=>{try{const s=JSON.parse(localStorage.getItem('water.v1')||'{}');s.manual=r.ml;localStorage.setItem('water.v1',JSON.stringify(s))}catch(e){}location.reload()};box.appendChild(b)}}
+$('aiF').onsubmit=e=>{e.preventDefault();ask($('aiQ').value)};$('aiC').onclick=e=>{const b=e.target.closest('button');if(b){$('aiQ').value=b.textContent;ask(b.textContent)}};}
 </script>
 </body>
 </html>

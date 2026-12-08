@@ -11,8 +11,8 @@ import html
 import os
 import re
 
-from fastapi import APIRouter, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse
 
 router = APIRouter()
 DIR = os.path.join(os.path.dirname(__file__), "health_tools")
@@ -42,21 +42,46 @@ def sitemap_urls() -> list[tuple]:
     return [("/health-tools", "weekly", "0.7")] + [(f"/health-tools/{t['slug']}", "monthly", "0.6") for t in tools()]
 
 
+NEEDS = [("period", "Period comfort", "Gentle moves for cramps", "#ff6f91", "#5a1a3a"),
+         ("back", "Lower back relief", "Ease a stiff lower back", "#3d8bff", "#14305e"),
+         ("neck", "Neck & shoulders", "Undo laptop neck", "#4fc3f7", "#0d3a5c"),
+         ("sleep", "Sleep wind-down", "Switch off before bed", "#5b6cff", "#141a4a"),
+         ("stress", "Stress reset", "6 calm minutes", "#9d8cff", "#2a1f5c"),
+         ("pfloor", "Pelvic floor & deep core", "Breath and deep core", "#c86bfa", "#3b1458"),
+         ("meno", "Menopause: strong & calm", "Strength for bones", "#e8789a", "#4a1a3a"),
+         ("hips", "Tight hips after sitting", "Unlock stiff hips", "#7bd389", "#1d4d2a"),
+         ("knee", "Knee-friendly strength", "Low knee strain", "#ffd166", "#6b4e05"),
+         ("desk", "Desk break", "5 minutes standing", "#2ec4b6", "#0f4c47"),
+         ("run", "Runners: hips & hamstrings", "Open the hips", "#ff8a3d", "#7a2c12"),
+         ("fifty", "Strong & steady 50+", "Strength and balance", "#f2b134", "#6b4605"),
+         ("morning", "Morning wake-up", "Feel awake in 5 minutes", "#ffb86b", "#7a3a12")]
+_HUB = os.path.join(DIR, "_hub.tpl")
+IMG = os.path.join(DIR, "img")
+
+
 @router.get("/health-tools", response_class=HTMLResponse, include_in_schema=False)
-def index():
-    from . import portal_pages as portal
-    cards = "".join(
-        f'<a class="ht" href="/health-tools/{t["slug"]}"><b>{html.escape(t["title"] or t["slug"])}</b>'
-        f'<span>{html.escape(t["desc"])}</span></a>' for t in tools())
-    body = ('<style>.htg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:18px 0}'
-            '.ht{display:grid;gap:6px;padding:16px;border:1px solid #d9e2e6;border-radius:12px;text-decoration:none;color:inherit}'
-            '.ht b{font-size:17px}.ht span{font-size:14px;color:#55656b}</style>'
-            '<main class="wrap article"><h1>Free health tools</h1>'
-            '<p>Simple, free tools for everyday health habits. They run in your browser, need no account, '
-            'and keep your data on your device. General wellbeing information only, not medical advice.</p>'
-            f'<div class="htg">{cards or "<p>New tools are added every day.</p>"}</div></main>')
-    return portal._page("Free health tools | VigiEye", "Free browser-based health and fitness tools: no sign-up, "
-                        "data stays on your device.", "/health-tools", body)
+def index(request: Request):
+    import json as _json
+    host = request.headers.get("host", "vigi-eye.com")
+    base = f"https://{host}"
+    canon = f"{base}/" if host.endswith("core10health.com") else f"{base}/health-tools"
+    needs = "".join(f'<a href="/health-tools/core10-pilates?s={k}" style="background:linear-gradient(160deg,{c1},{c2})">'
+                    f'{html.escape(n)}<small>{html.escape(d)}</small></a>' for k, n, d, c1, c2 in NEEDS)
+    with open(_HUB, encoding="utf-8") as fh:
+        page = fh.read()
+    page = (page.replace("__NEEDS__", needs).replace("__NEEDMAP__", _json.dumps({k: n for k, n, *_ in NEEDS}))
+            .replace("__CANON__", canon).replace("__BASE__", base))
+    return HTMLResponse(page, headers={"cache-control": "public, max-age=1800"})
+
+
+@router.get("/health-tools/img/{name}", include_in_schema=False)
+def img(name: str):
+    if not re.match(r"^[a-z0-9-]+\.(jpg|png|webp)$", name):
+        raise HTTPException(404)
+    path = os.path.join(IMG, name)
+    if not os.path.isfile(path):
+        raise HTTPException(404)
+    return FileResponse(path, headers={"cache-control": "public, max-age=604800"})
 
 
 @router.get("/health-tools/{slug}", response_class=HTMLResponse, include_in_schema=False)

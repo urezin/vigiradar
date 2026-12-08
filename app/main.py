@@ -29,6 +29,20 @@ log = logging.getLogger("vigiradar")
 app = FastAPI(title="VigiEye", version="0.1.0")
 
 
+@app.middleware("http")
+async def core10health_host(request: Request, call_next):
+    """core10health.com is the Core10 Health brand: it shows only the health apps, never VigiEye pages."""
+    host = request.headers.get("host", "").split(":")[0].lower()
+    if host.endswith("core10health.com"):
+        path = request.url.path
+        if path == "/":
+            from .health_tools import index as _hub
+            return _hub(request)
+        if not (path.startswith("/health-tools") or path.startswith("/api/health-ai") or path in ("/ads.txt", "/robots.txt", "/favicon.ico")):
+            return RedirectResponse("/", status_code=301)
+    return await call_next(request)
+
+
 @app.get("/usage-status", include_in_schema=False)
 def usage_status(key: str = ""):
     """AI usage and spend for the morning report (key-protected, aggregate numbers only)."""
@@ -63,6 +77,8 @@ app.include_router(portal_mod.router)
 app.include_router(catalysts_mod.router)
 from . import health_tools as health_tools_mod
 app.include_router(health_tools_mod.router)   # free ad-funded health tools at /health-tools
+from . import health_ai as health_ai_mod
+app.include_router(health_ai_mod.router)   # Core10 Health AI coach (Gemini only, capped)
 from . import legal as legal_mod
 from . import gate as gate_mod
 app.include_router(gate_mod.router)   # reader paywall ($4.99/month, accounts live on VigiEye)
