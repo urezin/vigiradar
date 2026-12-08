@@ -296,7 +296,7 @@ dialog::backdrop{background:rgba(20,12,40,.55)}
 .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .conf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-@media(min-width:760px){#app,#pl{max-width:880px}.pstage{height:clamp(300px,44vh,560px)}#pl .cue{font-size:20px;line-height:1.4}#pl .ptips li{font-size:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}@media(min-width:900px) and (orientation:landscape){#app{max-width:1100px}#pl{max-width:1240px;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:32px}#pl>.segs,#pl>.ptop{grid-column:1/-1}#pl>.pstage{grid-column:1;grid-row:3/5;height:auto;min-height:0}#pl>div:nth-child(4){grid-column:2;grid-row:3;align-self:center}#pl>.ctl{grid-column:2;grid-row:4}}</style>
+@media(min-width:760px){#app,#pl{max-width:880px}.pstage{height:clamp(300px,44vh,560px)}#pl .cue{font-size:20px;line-height:1.4}#pl .ptips li{font-size:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}@media(min-width:900px) and (orientation:landscape){#app{max-width:1100px}#pl{max-width:1240px;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:32px}#pl>.segs,#pl>.ptop{grid-column:1/-1}#pl>.pstage{grid-column:1;grid-row:3/5;height:auto;min-height:0}#pl>div:nth-child(4){grid-column:2;grid-row:3;align-self:center}#pl>.ctl{grid-column:2;grid-row:4}}:root{--suitA:#7a62e6;--suitB:#2f2457;--suitF:#3a2f66}html.cine{--suitA:#8b74ff;--suitB:#33275e;--suitF:#2a2148}nav button{position:relative;transition:color .2s}nav button svg{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}nav button[aria-current=page]{background:color-mix(in srgb,var(--acc) 14%,transparent)}nav button[aria-current=page] svg{transform:translateY(-1px) scale(1.12)}#hGoT{position:relative;overflow:hidden}#hGoT::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.6s ease-in-out 1.2s infinite;pointer-events:none}@keyframes shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}@media (prefers-reduced-motion:reduce){#hGoT::after{animation:none;display:none}}</style>
 <div id="pl" role="dialog" aria-label="Workout player">
  <div class="segs" id="segs"></div>
  <div class="ptop"><h2 id="pName">Move</h2><button class="x" id="pX" aria-label="End workout"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -376,7 +376,7 @@ function frame(ex,el){let x0=10,x1=190,y0=0;const y1=110.5;if(ex){const pts=ex.a
  return[x0,y0,w,h]}
 let GID=0;
 function scene(vx,vy,vw,vh,wall,id){const wx=vx+vw*0.07,wy=vy+vh*0.08,ww=Math.min(vw*0.2,46),wh=Math.min(vh*0.42,44);let g='<defs><linearGradient id="sk'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#fff3e6"/></linearGradient><linearGradient id="bm'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
- g+='<rect x="'+(vx-5)+'" y="104" width="'+(vw+10)+'" height="12" fill="var(--floor)"/>';
+ g+='<defs><radialGradient id="spot'+id+'" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="var(--acc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></radialGradient><linearGradient id="fl'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><ellipse cx="'+(vx+vw*.55)+'" cy="'+(vy+vh*.62)+'" rx="'+(vw*.5)+'" ry="'+(vh*.55)+'" fill="url(#spot'+id+')"/>';g+='<rect x="'+(vx-5)+'" y="104" width="'+(vw+10)+'" height="12" fill="var(--floor)"/>';g+='<rect x="'+(vx-5)+'" y="104" width="'+(vw+10)+'" height="12" fill="url(#fl'+id+')"/>';
  for(let x=Math.floor(vx/22)*22;x<vx+vw;x+=22)g+='<line x1="'+x+'" y1="104" x2="'+(x-6)+'" y2="116" stroke="var(--line)" stroke-width=".6"/>';
  g+='<polygon points="'+wx+','+(wy+wh)+' '+(wx+ww)+','+(wy+wh)+' '+(wx+ww*2.4)+',104 '+(wx+ww*0.9)+',104" fill="url(#bm'+id+')" opacity=".5"/>';
  g+='<rect x="'+(wx-1.5)+'" y="'+(wy-1.5)+'" width="'+(ww+3)+'" height="'+(wh+3)+'" rx="2" fill="var(--far)" opacity=".55"/><rect x="'+wx+'" y="'+wy+'" width="'+ww+'" height="'+wh+'" rx="1.2" fill="url(#sk'+id+')"/><path d="M'+(wx+ww/2)+' '+wy+'v'+wh+'M'+wx+' '+(wy+wh/2)+'h'+ww+'" stroke="var(--far)" stroke-width="1.1" opacity=".7"/>';
@@ -390,34 +390,49 @@ function mkFig(el,ex,big){
  '<ellipse class="sh" cx="100" cy="106" rx="30" ry="2.4" fill="#000" opacity=".12"/>'+
  (big&&S.glow&&ex?'<ellipse class="gw" rx="22" ry="16" fill="url(#gl'+id+')"/>':'')+
  (big&&S.ghost&&ex?'<g class="gh" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.5 3" opacity=".45"><polyline class="g1"/><polyline class="g2"/><polyline class="g3"/><circle class="g4" r="7"/></g>':'')+
- '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+
- '<polyline class="fa" stroke="var(--far)" stroke-width="5.5"/><polyline class="fl" stroke="var(--far)" stroke-width="9"/>'+
- '<line class="to" stroke="var(--top)" stroke-width="15.5"/><line class="pe" stroke="var(--leg)" stroke-width="13"/>'+
- '<polyline class="nl" stroke="var(--leg)" stroke-width="9.5"/>'+
- '<polyline class="nlh" stroke="#fff" stroke-opacity=".16" stroke-width="3"/><line class="toh" stroke="#fff" stroke-opacity=".22" stroke-width="5"/>'+
- '<line class="ne" stroke="var(--skin)" stroke-width="5"/></g>'+
- '<circle class="hd" r="7.6" fill="var(--skin)"/><circle class="bn" r="3.8" fill="var(--leg)"/><line class="hb" stroke="var(--sun)" stroke-width="1.8" stroke-linecap="round"/>'+
- '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="na" stroke="var(--skin)" stroke-width="5.8"/><polyline class="nah" stroke="#fff" stroke-opacity=".25" stroke-width="1.8"/></g>'+
- '<ellipse class="ft" rx="4" ry="3" fill="#fff" stroke="var(--leg)" stroke-width="1.4"/><circle class="hn" r="2.8" fill="var(--skin)"/></svg>';
+ '<defs><linearGradient id="sn'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbd9c0"/><stop offset="1" stop-color="#d8957a"/></linearGradient><linearGradient id="lg'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--suitA)"/><stop offset="1" stop-color="var(--suitB)"/></linearGradient><linearGradient id="tp'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a86"/><stop offset="1" stop-color="#ff3d6e"/></linearGradient><linearGradient id="hr'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2e3f"/><stop offset="1" stop-color="#1c1220"/></linearGradient></defs>'+
+ '<g class="fig"'+(big?' style="filter:drop-shadow(0 2.5px 2px rgba(0,0,0,.32))"':'')+'>'+
+ '<path class="pt" fill="none" stroke="url(#hr'+id+')" stroke-width="3.4" stroke-linecap="round"/>'+
+ '<path class="fl1" fill="var(--suitF)"/><path class="fl2" fill="var(--suitF)"/><ellipse class="ffs" rx="3.6" ry="2.6" fill="#d9d4ea"/>'+
+ '<path class="fa1" fill="#c88a6f"/><path class="fa2" fill="#c88a6f"/><circle class="fhn" r="2.1" fill="#c88a6f"/>'+
+ '<path class="tor" fill="url(#sn'+id+')"/><path class="pel" fill="url(#lg'+id+')"/>'+
+ '<path class="nl1" fill="url(#lg'+id+')"/><path class="nl2" fill="url(#lg'+id+')"/><polyline class="nls" fill="none" stroke="var(--top)" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+
+ '<path class="crp" fill="url(#tp'+id+')"/><path class="nk" fill="url(#sn'+id+')"/>'+
+ '<circle class="hd" r="6.9" fill="url(#sn'+id+')"/><path class="hr" fill="url(#hr'+id+')"/><circle class="bn" r="3.3" fill="url(#hr'+id+')"/>'+
+ '<path class="na1" fill="url(#sn'+id+')"/><path class="na2" fill="url(#sn'+id+')"/><circle class="hn" r="2.2" fill="#f0bb9c"/>'+
+ '<ellipse class="ft" rx="3.9" ry="2.8" fill="#fff"/><ellipse class="ft2" rx="3.9" ry="1" fill="var(--top)"/></g></svg>';
  const s=el.firstChild,q=c=>s.querySelector('.'+c);
- const o={el,ex,s,parts:{fa:q('fa'),fl:q('fl'),to:q('to'),pe:q('pe'),nl:q('nl'),ne:q('ne'),hd:q('hd'),bn:q('bn'),na:q('na'),ft:q('ft'),hn:q('hn'),sh:q('sh'),nlh:q('nlh'),toh:q('toh'),nah:q('nah'),hb:q('hb'),gw:q('gw'),g1:q('g1'),g2:q('g2'),g3:q('g3'),g4:q('g4')},t0:performance.now(),per:big?(S.slow?5400:3800):4400,vis:true,paused:false};
+ const o={el,ex,s,parts:{pt:q('pt'),fl1:q('fl1'),fl2:q('fl2'),ffs:q('ffs'),fa1:q('fa1'),fa2:q('fa2'),fhn:q('fhn'),tor:q('tor'),pel:q('pel'),nl1:q('nl1'),nl2:q('nl2'),nls:q('nls'),crp:q('crp'),nk:q('nk'),hd:q('hd'),hr:q('hr'),bn:q('bn'),na1:q('na1'),na2:q('na2'),hn:q('hn'),ft:q('ft'),ft2:q('ft2'),sh:q('sh'),gw:q('gw'),g1:q('g1'),g2:q('g2'),g3:q('g3'),g4:q('g4')},t0:performance.now(),per:big?(S.slow?5400:3800):4400,vis:true,paused:false};
  if(o.parts.g1&&ex){const b=ex.b;o.parts.g1.setAttribute('points',P(b[1])+' '+P(b[4]));o.parts.g2.setAttribute('points',P(b[4])+' '+P(b[5])+' '+P(b[6]));o.parts.g3.setAttribute('points',P(b[1])+' '+P(b[2])+' '+P(b[3]));const dx=b[0][0]-b[1][0],dy=b[0][1]-b[1][1],L=Math.hypot(dx,dy)||1;o.parts.g4.setAttribute('cx',(b[1][0]+dx/L*Math.min(L,13)).toFixed(1));o.parts.g4.setAttribute('cy',(b[1][1]+dy/L*Math.min(L,13)).toFixed(1))}
  draw(o,ex?ex.b:null);return o}
 const P=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
-function draw(o,p){if(!p)return;const r=o.parts;const [h,sh,el,ha,hip,kn,ft,fe,fh,fk,ff]=p;
- r.fa.setAttribute('points',P(sh)+' '+P(fe)+' '+P(fh));r.fl.setAttribute('points',P(hip)+' '+P(fk)+' '+P(ff));
- const tx=hip[0]+(sh[0]-hip[0])*.12,ty=hip[1]+(sh[1]-hip[1])*.12;
- r.to.setAttribute('x1',sh[0]);r.to.setAttribute('y1',sh[1]);r.to.setAttribute('x2',tx);r.to.setAttribute('y2',ty);
- const px=hip[0]+(sh[0]-hip[0])*.22,py=hip[1]+(sh[1]-hip[1])*.22;r.pe.setAttribute('x1',hip[0]);r.pe.setAttribute('y1',hip[1]);r.pe.setAttribute('x2',px);r.pe.setAttribute('y2',py);
- r.nl.setAttribute('points',P(hip)+' '+P(kn)+' '+P(ft));if(r.nlh)r.nlh.setAttribute('points',P(hip)+' '+P(kn)+' '+P(ft));
- if(r.toh){r.toh.setAttribute('x1',sh[0]);r.toh.setAttribute('y1',sh[1]);r.toh.setAttribute('x2',tx);r.toh.setAttribute('y2',ty)}
- if(r.gw&&o.ex){const f=o.ex.f[0];const t=f==='glutes'?.05:f==='back'?.6:f==='recovery'?.5:.4;const gx=hip[0]+(sh[0]-hip[0])*t,gy=hip[1]+(sh[1]-hip[1])*t;const fx=f==='glutes'?(hip[0]+kn[0])/2:gx,fy=f==='glutes'?(hip[1]+kn[1])/2:gy;r.gw.setAttribute('cx',fx.toFixed(1));r.gw.setAttribute('cy',fy.toFixed(1))}
- const dx=h[0]-sh[0],dy=h[1]-sh[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+const F1=n=>n.toFixed(2),PT=q=>F1(q[0])+' '+F1(q[1]);
+function capP(a,b,r1,r2,k){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.001,nx=-dy/L,ny=dx/L,m=[(a[0]+b[0])/2,(a[1]+b[1])/2],rm=(r1+r2)/2*(k||1);
+ return 'M'+PT([a[0]+nx*r1,a[1]+ny*r1])+'Q'+PT([m[0]+nx*rm,m[1]+ny*rm])+' '+PT([b[0]+nx*r2,b[1]+ny*r2])+'A'+F1(r2)+' '+F1(r2)+' 0 0 0 '+PT([b[0]-nx*r2,b[1]-ny*r2])+'Q'+PT([m[0]-nx*rm,m[1]-ny*rm])+' '+PT([a[0]-nx*r1,a[1]-ny*r1])+'A'+F1(r1)+' '+F1(r1)+' 0 0 0 '+PT([a[0]+nx*r1,a[1]+ny*r1])+'Z'}
+function smoothP(pts){let d='';for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];d+='Q'+PT(pts[i])+' '+PT(m)}return d+'L'+PT(pts[pts.length-1])}
+function bodyP(H,S,st,capS,capE){const dx=S[0]-H[0],dy=S[1]-H[1],L=Math.hypot(dx,dy)||.001,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+ const A=st.map(([t,w])=>[H[0]+ux*t*L+nx*w,H[1]+uy*t*L+ny*w]),B=st.map(([t,w])=>[H[0]+ux*t*L-nx*w,H[1]+uy*t*L-ny*w]).reverse();
+ const we=st[st.length-1][1],ws=st[0][1];
+ return 'M'+PT(A[0])+smoothP(A)+(capE?'A'+F1(we)+' '+F1(we)+' 0 0 0 ':'L')+PT(B[0])+smoothP(B)+(capS?'A'+F1(ws)+' '+F1(ws)+' 0 0 0 ':'L')+PT(A[0])+'Z'}
+function draw(o,p){if(!p)return;const r=o.parts;const [h,sh,el,ha,hip,kn,ft,fe,fh,fk,ff]=p;const S=(c,v)=>{if(c)c.setAttribute('d',v)};
+ S(r.fl1,capP(hip,fk,5.2,3.6,1.1));S(r.fl2,capP(fk,ff,3.6,2,1.18));S(r.fa1,capP(sh,fe,2.8,2.2,1.1));S(r.fa2,capP(fe,fh,2.2,1.5,1.06));
+ r.ffs.setAttribute('cx',F1(ff[0]));r.ffs.setAttribute('cy',F1(ff[1]));r.fhn.setAttribute('cx',F1(fh[0]));r.fhn.setAttribute('cy',F1(fh[1]));
+ S(r.tor,bodyP(hip,sh,[[0,6.6],[.2,6.2],[.47,4.9],[.74,6.5],[.92,6.7],[1,5.5]],1,1));
+ S(r.pel,bodyP(hip,sh,[[0,6.9],[.18,6.5],[.33,5.6]],1,0));
+ S(r.crp,bodyP(hip,sh,[[.56,5.6],[.74,6.85],[.92,7],[1,5.8]],0,1));
+ S(r.nl1,capP(hip,kn,5.5,3.7,1.12));S(r.nl2,capP(kn,ft,3.7,2.05,1.2));
+ r.nls.setAttribute('points',PT(hip)+' '+PT(kn)+' '+PT(ft));
+ const dx=h[0]-sh[0],dy=h[1]-sh[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
  const hx=sh[0]+ux*Math.min(L,13),hy=sh[1]+uy*Math.min(L,13);
- r.ne.setAttribute('x1',sh[0]);r.ne.setAttribute('y1',sh[1]);r.ne.setAttribute('x2',hx);r.ne.setAttribute('y2',hy);
- r.hd.setAttribute('cx',hx.toFixed(1));r.hd.setAttribute('cy',hy.toFixed(1));r.bn.setAttribute('cx',(hx+ux*6.4-uy*2.4).toFixed(1));r.bn.setAttribute('cy',(hy+uy*6.4+ux*2.4).toFixed(1));
- r.na.setAttribute('points',P(sh)+' '+P(el)+' '+P(ha));if(r.nah)r.nah.setAttribute('points',P(sh)+' '+P(el)+' '+P(ha));
- if(r.hb){const px=-uy,py=ux;r.hb.setAttribute('x1',(hx+ux*5.6+px*5).toFixed(1));r.hb.setAttribute('y1',(hy+uy*5.6+py*5).toFixed(1));r.hb.setAttribute('x2',(hx+ux*5.6-px*5).toFixed(1));r.hb.setAttribute('y2',(hy+uy*5.6-py*5).toFixed(1))}r.hn.setAttribute('cx',ha[0]);r.hn.setAttribute('cy',ha[1]);r.ft.setAttribute('cx',ft[0]);r.ft.setAttribute('cy',ft[1]);
+ S(r.nk,capP(sh,[sh[0]+ux*8,sh[1]+uy*8],2.7,2.3,1));
+ r.hd.setAttribute('cx',F1(hx));r.hd.setAttribute('cy',F1(hy));
+ const R=7.3;S(r.hr,'M'+PT([hx+nx*R,hy+ny*R])+'A'+R+' '+R+' 0 0 0 '+PT([hx-nx*R,hy-ny*R])+'Q'+PT([hx+ux*1.6,hy+uy*1.6])+' '+PT([hx+nx*R,hy+ny*R])+'Z');
+ const bx=hx+ux*7.2,by=hy+uy*7.2;r.bn.setAttribute('cx',F1(bx));r.bn.setAttribute('cy',F1(by));
+ const sw=Math.sin(performance.now()/420)*1.6;S(r.pt,'M'+PT([bx,by])+'Q'+PT([bx+ux*5,by+uy*5+2])+' '+PT([bx+ux*4+sw,by+uy*3+9]));
+ S(r.na1,capP(sh,el,3,2.35,1.12));S(r.na2,capP(el,ha,2.35,1.6,1.08));
+ r.hn.setAttribute('cx',F1(ha[0]));r.hn.setAttribute('cy',F1(ha[1]));
+ r.ft.setAttribute('cx',F1(ft[0]));r.ft.setAttribute('cy',F1(ft[1]));r.ft2.setAttribute('cx',F1(ft[0]));r.ft2.setAttribute('cy',F1(ft[1]+2));
+ if(r.gw&&o.ex){const f=o.ex.f[0];const t=f==='glutes'?.05:f==='back'?.6:f==='recovery'?.5:.4;const gx=hip[0]+(sh[0]-hip[0])*t,gy=hip[1]+(sh[1]-hip[1])*t;const fx=f==='glutes'?(hip[0]+kn[0])/2:gx,fy=f==='glutes'?(hip[1]+kn[1])/2:gy;r.gw.setAttribute('cx',fx.toFixed(1));r.gw.setAttribute('cy',fy.toFixed(1))}
  const xs=[hip[0],kn[0],ft[0],sh[0],ff[0]],mn=Math.min(...xs),mx=Math.max(...xs);r.sh.setAttribute('cx',((mn+mx)/2).toFixed(1));r.sh.setAttribute('rx',((mx-mn)/2+10).toFixed(1))}
 const lerp=(a,b,t)=>a.map((q,i)=>[q[0]+(b[i][0]-q[0])*t,q[1]+(b[i][1]-q[1])*t]);
 const ease=x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2;
