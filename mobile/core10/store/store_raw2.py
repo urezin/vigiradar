@@ -26,6 +26,7 @@ with sync_playwright() as p:
     pg=ctx.new_page();pg.goto(URL);pg.wait_for_timeout(900);pg.evaluate(close)
     def tab(i):pg.locator('nav button').nth(i).click();pg.wait_for_timeout(700);pg.evaluate("scrollTo(0,0)")
     tab(0);pg.screenshot(path=f'/tmp/raw_{lang}_today.png')
+    pg.evaluate("const s=document.getElementById('needs').previousElementSibling;s.style.scrollMarginTop='80px';s.scrollIntoView({block:'start'})");pg.wait_for_timeout(1300);pg.screenshot(path=f'/tmp/raw_{lang}_needs.png');pg.evaluate('scrollTo(0,0)')
     pg.locator('#buildB').click();pg.wait_for_timeout(500)
     # pick areas
     ch=pg.locator('#dlg .bchip, #dlg .area, #dlg [data-a]')
