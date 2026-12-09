@@ -14,6 +14,8 @@ if (!m.includes('xmlns:tools')) m = m.replace('<manifest ', '<manifest xmlns:too
 const pluginMf = fs.readFileSync(path.join(__dirname, '..', 'node_modules', '@capgo', 'capacitor-health', 'android', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
 const keep = new Set(['WRITE_EXERCISE', 'WRITE_ACTIVE_CALORIES_BURNED']);
 const all = [...pluginMf.matchAll(/android\.permission\.health\.([A-Z_]+)/g)].map(x => x[1]);
+// merged in from libraries below the plugin (not in its own manifest)
+all.push('READ_VO2_MAX', 'WRITE_VO2_MAX');
 let add = '';
 for (const p of new Set(all)) if (!keep.has(p)) add += `    <uses-permission android:name="android.permission.health.${p}" tools:node="remove"/>\n`;
 for (const p of keep) if (!m.includes('android.permission.health.' + p + '"')) add += `    <uses-permission android:name="android.permission.health.${p}"/>\n`;
