@@ -160,5 +160,7 @@ def health_ai(body: Ask, request: Request):
         raise HTTPException(503, "AI unavailable")
     if not data["reply"]:
         raise HTTPException(503, "AI unavailable")
+    if len(_cache) >= 500:          # keep the answer cache small on the 512 MB instance
+        _cache.clear()
     _cache[ck] = data
     return data

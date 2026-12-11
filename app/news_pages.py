@@ -20,6 +20,8 @@ import hashlib
 import html as _html
 import json
 import re
+import threading
+import time as _time
 from datetime import date, timedelta
 
 from fastapi import APIRouter, HTTPException, Request
@@ -51,7 +53,38 @@ def _clean(x: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _html.unescape(x or ""))).strip()
 
 
+# The base rows behind every news page are rebuilt from the database on each request. Under a
+# crawler burst that meant dozens of copies of ~2,000 rows at once, which grew the process towards
+# Render's 512 MB limit. Keep one shared, read-only copy for a few minutes; one thread builds it while
+# the others wait. Callers must not change the returned lists or dicts (they copy with {**r}).
+_ROWS: dict = {}
+_ROWS_LOCK = threading.Lock()
+_ROWS_TTL = 300
+
+
+def _shared(key: tuple, build):
+    hit = _ROWS.get(key)
+    if hit and _time.time() - hit[0] < _ROWS_TTL:
+        return hit[1]
+    with _ROWS_LOCK:
+        hit = _ROWS.get(key)
+        if hit and _time.time() - hit[0] < _ROWS_TTL:
+            return hit[1]
+        val = build()
+        _ROWS[key] = (_time.time(), val)
+        return val
+
+
+def clear_shared() -> None:
+    """Called after a news job so new items show at once."""
+    _ROWS.clear()
+
+
 def _official(limit: int = 800) -> list[dict]:
+    return _shared(("official", limit), lambda: _official_build(limit))
+
+
+def _official_build(limit: int) -> list[dict]:
     try:
         store.init()
         rows = store.query(limit=limit) if store.count() else []
@@ -77,7 +110,11 @@ def _is_fin(r: dict) -> bool:
     return "financing" in (r.get("tags") or "")
 
 
-def _company_press(limit: int = 1200, financing: bool = False) -> list[dict]:
+def _company_press(limit: int = 1500, financing: bool = False) -> list[dict]:
+    return _shared(("press", limit, financing), lambda: _company_press_build(limit, financing))
+
+
+def _company_press_build(limit: int, financing: bool) -> list[dict]:
     try:
         rows = nw.latest(limit=limit)
     except Exception:

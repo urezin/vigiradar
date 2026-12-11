@@ -137,6 +137,12 @@ def _run(kind: str) -> None:
             res["newsletters"] = _send_newsletters(today)
             _put("daily", {**_get("daily"), **res, "done_for": today})
         _put("last_result", {"kind": kind, **res, "result": pp._JOB.get("result")})
+        try:
+            from . import news_pages, memtrim
+            news_pages.clear_shared()
+            log.info("after %s job: %.0f MB", kind, memtrim.trim())
+        except Exception as e:
+            log.warning("memory trim failed: %s", e)
 
 
 def tick() -> dict:
@@ -165,6 +171,11 @@ def _loop() -> None:
                 log.info("scheduler started %s", r.get("kind"))
         except Exception as e:
             log.warning("scheduler tick failed: %s", e)
+        try:
+            from . import memtrim
+            memtrim.trim()
+        except Exception:
+            pass
         time.sleep(300)
 
 
