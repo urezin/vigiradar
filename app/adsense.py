@@ -23,7 +23,7 @@ import os
 import re
 
 ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "ca-pub-4782116626518435").strip()
-ADSENSE_TOP_SLOT = os.environ.get("ADSENSE_TOP_SLOT", "").strip()
+ADSENSE_TOP_SLOT = os.environ.get("ADSENSE_TOP_SLOT", "5578955572").strip()
 
 _BODY_OPEN = re.compile(rb"<body\b[^>]*>", re.IGNORECASE)
 
