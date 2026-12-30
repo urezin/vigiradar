@@ -24,6 +24,19 @@ ARTICLE_SLUGS: set[str] = set()
 # lower-case phrases; any analysis article whose text contains one is hidden
 TERMS: tuple[str, ...] = ("tumorstent innoflex",)
 
+# PDUFA dates the FDA has already acted on ahead of schedule: (company slug, date) -> reason.
+# The SEC scraper keeps re-reading the older filing that announced the date, so these rows
+# are hidden on every read (ticker, PDUFA calendar, drug and company pages, emails).
+PDUFA_DECIDED: dict[tuple[str, str], str] = {
+    ("immunitybio", "2027-01-06"):
+        "2026-10-14: FDA approved ANKTIVA plus BCG for BCG-unresponsive papillary-only NMIBC early. "
+        "https://www.sec.gov/Archives/edgar/data/0001326110/000119312526421820/d188887dex991.htm",
+}
+
+
+def milestone_blocked(m: dict) -> bool:
+    return m.get("kind") == "pdufa" and (m.get("company_slug"), m.get("date")) in PDUFA_DECIDED
+
 
 def item_blocked(item_id: str | None) -> bool:
     return bool(item_id) and item_id in ITEM_IDS

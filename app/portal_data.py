@@ -843,6 +843,12 @@ def _rows(stmt) -> list[dict]:
         return [dict(r._mapping) for r in c.execute(stmt)]
 
 
+def _milestone_rows(stmt) -> list[dict]:
+    """Milestones minus PDUFA dates already decided early (see takedowns.py)."""
+    from .takedowns import milestone_blocked
+    return [m for m in _rows(stmt) if not milestone_blocked(m)]
+
+
 def milestones_between(start: str | None = None, end: str | None = None, kinds: list[str] | None = None,
                        region: str | None = None, limit: int = 500, desc: bool = False) -> list[dict]:
     s = select(milestones)
@@ -855,7 +861,7 @@ def milestones_between(start: str | None = None, end: str | None = None, kinds: 
     if region:
         s = s.where(milestones.c.region == region)
     s = s.order_by(milestones.c.date.desc() if desc else milestones.c.date.asc()).limit(limit)
-    return _rows(s)
+    return _milestone_rows(s)
 
 
 def drug_get(region: str, slug: str) -> dict | None:
@@ -877,7 +883,7 @@ def milestones_for_drug(d: dict) -> list[dict]:
     conds = [milestones.c.drug_id == d["id"]]
     if d.get("name"):
         conds.append(func.lower(milestones.c.drug_name) == d["name"].lower())
-    return _rows(select(milestones).where(or_(*conds)).order_by(milestones.c.date.desc()).limit(60))
+    return _milestone_rows(select(milestones).where(or_(*conds)).order_by(milestones.c.date.desc()).limit(60))
 
 
 def company_drugs(cslug: str) -> list[dict]:
@@ -886,7 +892,7 @@ def company_drugs(cslug: str) -> list[dict]:
 
 
 def company_milestones(cslug: str) -> list[dict]:
-    return _rows(select(milestones).where(milestones.c.company_slug == cslug)
+    return _milestone_rows(select(milestones).where(milestones.c.company_slug == cslug)
                  .order_by(milestones.c.date.desc()).limit(200))
 
 
