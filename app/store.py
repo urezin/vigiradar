@@ -8,10 +8,12 @@ unchanged, so callers (ingest, main) don't care which backend is behind it.
 """
 from __future__ import annotations
 
+import logging
 import os
+import threading
 from datetime import datetime, timezone
 
-from sqlalchemy import (create_engine, MetaData, Table, Column, String, Text, Float,
+from sqlalchemy import (create_engine, MetaData, Table, Column, String, Text, Float, Integer,
                         select, func, insert, delete, or_, text)
 
 
@@ -42,7 +44,36 @@ updates = Table(
     Column("published", Text),
     Column("date", String(10), nullable=False),
     Column("mode", String(16)),
-    Column("ingested_at", String(40), nullable=False),
+    Column("ingested_at", String(40), nullable=False),     # first capture; never overwritten
+    Column("reason", Text),                                 # why the item was left out, when it was
+)
+
+# Stored but not shown: "irrelevant" (AI decision), "screened" (fixed filter), "seed" (listed before monitoring began).
+HIDDEN = ("irrelevant", "screened", "seed")
+
+# Append-only evidence tables, see evidence.py.
+source_checks = Table(
+    "source_checks", _meta,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(40), nullable=False),
+    Column("source_id", String(60), nullable=False, index=True),
+    Column("country", String(8), nullable=False),
+    Column("authority", String(120), nullable=False),
+    Column("kind", String(10)),                             # feed | page
+    Column("checked_at", String(40), nullable=False, index=True),
+    Column("status", String(10), nullable=False),           # ok | empty | failed
+    Column("fetched", Integer), Column("new", Integer), Column("excluded", Integer), Column("deferred", Integer),
+    Column("error", Text),
+)
+update_history = Table(
+    "update_history", _meta,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("update_id", String(32), nullable=False, index=True),
+    Column("changed_at", String(40), nullable=False, index=True),
+    Column("field", String(40), nullable=False),
+    Column("old_value", Text), Column("new_value", Text),
+    Column("reason", Text, nullable=False),
+    Column("actor", String(80), nullable=False),
 )
 
 # Medicine price / reimbursement rows (per country). Full-refresh dataset.
@@ -92,16 +123,50 @@ users = Table(
 )
 
 
+_READY = {"v": False}
+_INIT_LOCK = threading.Lock()
+
+
 def init() -> None:
-    _meta.create_all(_engine)
-    _migrate()
+    """Create and migrate tables once per process (called on almost every request)."""
+    if _READY["v"]:
+        return
+    with _INIT_LOCK:
+        if _READY["v"]:
+            return
+        _meta.create_all(_engine)
+        _migrate()
+        _protect()
+        _READY["v"] = True
+
+
+def _protect() -> None:
+    """Database triggers that refuse to edit or delete evidence rows."""
+    try:
+        with _engine.begin() as c:
+            pg = _engine.dialect.name == "postgresql"
+            if pg:
+                c.execute(text("CREATE OR REPLACE FUNCTION vigieye_append_only() RETURNS trigger AS $$ BEGIN "
+                               "RAISE EXCEPTION 'append-only table'; END $$ LANGUAGE plpgsql"))
+            for t in ("source_checks", "update_history"):
+                for op in ("UPDATE", "DELETE"):
+                    name = f"{t}_no_{op.lower()}"
+                    if not pg:
+                        c.execute(text(f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE {op} ON {t} "
+                                       "BEGIN SELECT RAISE(ABORT, 'append-only table'); END"))
+                    elif not c.execute(text("SELECT 1 FROM pg_trigger WHERE tgname = :n AND tgrelid = CAST(:t AS regclass)"),
+                                       {"n": name, "t": t}).first():
+                        c.execute(text(f"CREATE TRIGGER {name} BEFORE {op} ON {t} FOR EACH ROW EXECUTE FUNCTION vigieye_append_only()"))
+    except Exception as e:
+        logging.getLogger("vigiradar.store").error("evidence tables are NOT protected by triggers: %s", e)
 
 
 def _migrate() -> None:
     """Add columns that create_all() won't add to a pre-existing table.
     Idempotent: 'IF NOT EXISTS' on Postgres; the plain-ADD fallback's duplicate
     error is swallowed on SQLite."""
-    for stmt in ("ALTER TABLE prices ADD COLUMN IF NOT EXISTS currency VARCHAR(8)",
+    for stmt in ("ALTER TABLE updates ADD COLUMN IF NOT EXISTS reason TEXT",
+                 "ALTER TABLE prices ADD COLUMN IF NOT EXISTS currency VARCHAR(8)",
                  "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(128)",
                  "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_salt VARCHAR(64)",
                  "ALTER TABLE subscribers ADD COLUMN IF NOT EXISTS frequency VARCHAR(10)"):
@@ -121,13 +186,42 @@ def exists(item_id: str) -> bool:
         return c.execute(select(updates.c.id).where(updates.c.id == item_id)).first() is not None
 
 
-def upsert(row: dict) -> None:
-    """Idempotent by id — delete-then-insert works on both SQLite and Postgres."""
+def _change(c, old: dict, vals: dict, reason: str, actor: str) -> int:
+    """Apply `vals` to a stored item and log each changed field, inside the caller's transaction."""
+    diff = {k: v for k, v in vals.items() if k not in ("id", "ingested_at") and old.get(k) != v}
+    if not diff:
+        return 0
+    c.execute(updates.update().where(updates.c.id == old["id"]).values(**diff))
     now = datetime.now(timezone.utc).isoformat()
-    payload = {**row, "ingested_at": now}
+    logged = [{"update_id": old["id"], "changed_at": now, "field": k, "old_value": old.get(k), "new_value": v,
+               "reason": reason, "actor": actor} for k, v in diff.items()
+              if not (k == "mode" and (old.get(k) or "").rstrip("~") == (v or "").rstrip("~"))]     # "~" is only a "seen" mark
+    if logged:
+        c.execute(insert(update_history), logged)
+    return len(logged)
+
+
+def upsert(row: dict, reason: str = "Item stored again with different content", actor: str = "VigiEye ingestion") -> None:
+    """Store an item, or change it field by field. The first capture time is kept and every change is logged."""
     with _engine.begin() as c:
-        c.execute(delete(updates).where(updates.c.id == payload["id"]))
-        c.execute(insert(updates).values(**payload))
+        old = c.execute(select(updates).where(updates.c.id == row["id"])).first()
+        if old:
+            _change(c, dict(old._mapping), row, reason, actor)
+        else:
+            c.execute(insert(updates).values(**row, ingested_at=datetime.now(timezone.utc).isoformat()))
+
+
+def amend(item_id: str, vals: dict, reason: str, actor: str) -> int:
+    with _engine.begin() as c:
+        old = c.execute(select(updates).where(updates.c.id == item_id)).first()
+        return _change(c, dict(old._mapping), vals, reason, actor) if old else 0
+
+
+def get_any(item_id: str) -> dict | None:
+    """One stored item, hidden or not. For admin use; public pages use get_update()."""
+    with _engine.connect() as c:
+        r = c.execute(select(updates).where(updates.c.id == item_id)).first()
+    return dict(r._mapping) if r else None
 
 
 def count() -> int:
@@ -152,7 +246,7 @@ def query(country: str | None = None, subject: str | None = None,
         stmt = stmt.where(updates.c.subject == subject)
     if impact:
         stmt = stmt.where(updates.c.impact == impact)
-    stmt = stmt.where((updates.c.mode.is_(None)) | (updates.c.mode.notin_(["irrelevant", "seed"])))
+    stmt = stmt.where((updates.c.mode.is_(None)) | (updates.c.mode.notin_(HIDDEN)))
     stmt = stmt.order_by(updates.c.date.desc(), updates.c.ingested_at.desc()).limit(limit)
     with _engine.connect() as c:
         return _visible([dict(r._mapping) for r in c.execute(stmt)])
@@ -172,7 +266,7 @@ def monitoring_record(start: str, end: str, country: str | None = None, subject:
         stmt = stmt.where(updates.c.subject == subject)
     if impact:
         stmt = stmt.where(updates.c.impact == impact)
-    stmt = stmt.where((updates.c.mode.is_(None)) | (updates.c.mode.notin_(["irrelevant", "seed"])))
+    stmt = stmt.where((updates.c.mode.is_(None)) | (updates.c.mode.notin_(HIDDEN)))
     stmt = stmt.order_by(updates.c.ingested_at.asc(), updates.c.id.asc()).limit(limit)
     with _engine.connect() as c:
         return _visible([dict(r._mapping) for r in c.execute(stmt)])
@@ -190,7 +284,7 @@ def get_update(item_id: str) -> dict | None:
     if not r:
         return None
     d = dict(r._mapping)
-    return None if _visible([d]) == [] else d
+    return None if d.get("mode") in HIDDEN or _visible([d]) == [] else d
 
 
 def distinct_countries() -> list[str]:

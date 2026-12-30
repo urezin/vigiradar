@@ -22,14 +22,18 @@ a named process owner and quality reviewer have approved the plan, run the remai
 | URS-09 | PDUFA dates already decided are hidden | Medium | test_urs09 |
 | URS-10 | Public pages open; unknown pages return 404 | Low | test_urs10 |
 | URS-11 | Dates in source addresses are read correctly | Medium | test_urs11 |
+| URS-12 | Items left out by AI or by a fixed filter are visible with how and why, and can be restored with a name and reason | High | test_urs12 (4 tests) |
+| URS-13 | Every attempt to read a source is recorded; failed, empty and missed days are not shown as checked | High | test_urs13 (3 tests) |
+| URS-14 | The first capture time is kept; every change keeps the old value, reason and author; evidence rows cannot be edited or deleted through the application or ordinary SQL | High | test_urs14 (5 tests) |
+| URS-15 | Paid users can export captured items, excluded items, source checks and changes together | High | test_urs15 (3 tests) |
 
-Run with `python -m pytest tests`. The last result is in `test-results.txt`. These tests use a temporary database, not production.
+Run with `python -m pytest tests`. Set `TEST_DATABASE_URL` to a throwaway Postgres database to run the same checks on Postgres. The last result is in `test-results.txt`. These tests use a temporary database, not production.
 
 ## Open gaps before any customer is told "validated"
 
-1. **Missed items.** Items the AI judges irrelevant are hidden and are not in the exported record. Customers need to see and challenge them.
-2. **Source outages.** Failed fetches are returned to the run log but not stored per source and day. The record cannot yet prove that a source was checked when it had no news.
-3. **Record changes.** Updating an item deletes and re-inserts the row. There is no audit trail of the earlier version or the reason.
+1. **Review of excluded items.** The function exists (URS-12). A procedure is needed: who reviews, how often, and how customer requests are answered.
+2. **Source checks.** Logging exists (URS-13) and starts on the day it is deployed. Earlier days have no evidence. Nobody is alerted yet when a source fails. The log covers the official feed, not company news, guidelines or the calendar.
+3. **Changes.** Logging exists (URS-14) and starts on the day it is deployed. Earlier changes were not recorded. A database owner could still remove the protection, so database access must be controlled. A change on a source's page is not detected unless its title or address changes.
 4. **AI performance.** No measured accuracy for summary, impact rating or relevance. Needs a sample set, acceptance limits and human review.
 5. **Attestations.** The compliance module's sign-off has not been assessed as an electronic signature.
 6. **Operations.** Backup and restore test, access review, change control and incident procedure need documents and evidence. Production currently runs on a free hosting plan (render.yaml).

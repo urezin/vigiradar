@@ -67,6 +67,8 @@ app.include_router(litmonitor_mod.router)
 # Public portal (home, PDUFA, approvals, safety, drugs, companies, insights, ticker)
 # and the EU catalyst calendar + radar. "/" is the portal; the module hub is /hub.
 app.include_router(news_pages_mod.router)
+from . import evidence as evidence_mod
+app.include_router(evidence_mod.router)   # source checks, excluded items, change history, evidence pack
 from . import frameworks as frameworks_mod
 app.include_router(frameworks_mod.router)   # countries, market access, compliance frameworks, legislation
 from . import cp_email as cp_email_mod
@@ -215,7 +217,6 @@ def monitoring_record_csv(start: str = "", end: str = "", country: str = "", sub
     store.init()
     rows = store.monitoring_record(d_start.isoformat(), d_end.isoformat(),
                                    country or None, subject or None, impact or None)
-    kind = {"llm": "AI summary", "heuristic": "Source wording"}
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["VigiEye monitoring record"])
@@ -224,6 +225,8 @@ def monitoring_record_csv(start: str = "", end: str = "", country: str = "", sub
     w.writerow(["Scope", f"country={country or 'all'}; subject={subject or 'all'}; impact={impact or 'all'}"])
     w.writerow(["Exported (UTC)", _dt.now(_tz.utc).replace(microsecond=0).isoformat()])
     w.writerow(["Items", len(rows)])
+    if len(rows) >= 20000:
+        w.writerow(["Warning", "Row limit reached: this export is NOT complete. Choose a shorter period."])
     w.writerow(["Note", "Each item links to its official source, which remains the authority. AI summaries can contain errors."])
     w.writerow([])
     w.writerow(["Record ID", "Captured by VigiEye (UTC)", "Source date", "Country", "Authority", "Subject",
@@ -232,7 +235,7 @@ def monitoring_record_csv(start: str = "", end: str = "", country: str = "", sub
         w.writerow([r["id"], (r.get("ingested_at") or "")[:19].replace("T", " "), r.get("date") or "",
                     r.get("country") or "", r.get("authority") or "", r.get("subject") or "",
                     r.get("impact") or "", r.get("title") or "", r.get("summary") or "",
-                    kind.get(r.get("mode") or "", "Source wording"), r.get("source_url") or ""])
+                    evidence_mod.summary_type(r.get("mode")), r.get("source_url") or ""])
     fname = f"vigieye-monitoring-record_{d_start.isoformat()}_{d_end.isoformat()}.csv"
     return _Resp("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                  headers={"Content-Disposition": f'attachment; filename="{fname}"',

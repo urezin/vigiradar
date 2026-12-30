@@ -99,6 +99,18 @@
   .aswitch a{color:#22d3ee;cursor:pointer;text-decoration:none}
   .adiv{display:flex;align-items:center;gap:8px;color:#6b7a90;font-size:11px;margin:2px 0}
   .adiv:before,.adiv:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+  @media(max-width:820px){
+    body{display:block}
+    .side{position:static;width:auto;height:auto;min-height:0;display:block;padding:12px 16px}
+    .side .navi{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0}.side .navi a{white-space:nowrap;flex:none;margin:0}
+    .side .foot{margin-top:12px}
+    .main{margin-left:0;width:auto;min-width:0}.top,.content{padding-left:16px;padding-right:16px}
+    .banner{flex-direction:column;align-items:flex-start}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .filters{flex-wrap:wrap}.filters .search{min-width:0;width:100%;flex:1 1 100%}
+    .filters select,.filters input{font-size:16px}
+    #ckWrap th:first-child,#ckWrap td:first-child{min-width:150px}
+  }
 </style>
 </head>
 <body>
@@ -106,13 +118,9 @@
   <div class="brand"><svg class="vg-mark" width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false" style="flex:none;vertical-align:middle"><defs><linearGradient id="vgm11" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><path d="M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75Z" stroke="url(#vgm11)" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.2 16h5.3l2.3-5.2 3.6 10.6 2.5-7.2 1.3 1.8h6.6" stroke="url(#vgm11)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><strong class="wm" style="font-weight:inherit">Vigi<span>Eye</span></strong></div>
   <nav class="navi">
     <a class="on" id="nav-feed" href="#" onclick="showView('feed');return false"><span class="ic">◎</span> Live feed</a>
-    <a href="#"><span class="ic">▤</span> Timeline</a>
-    <a href="#"><span class="ic">🌍</span> Countries</a>
-    <a href="#"><span class="ic">☰</span> Subjects</a>
+    <a id="nav-checks" href="#" onclick="showView('checks');return false"><span class="ic">✓</span> Source checks</a>
+    <a id="nav-excluded" href="#" onclick="showView('excluded');return false"><span class="ic">⊘</span> Excluded items</a>
     <a id="nav-prices" href="#" onclick="showView('prices');return false"><span class="ic">€</span> Prices</a>
-    <a href="#"><span class="ic">🔔</span> Alerts</a>
-    <a href="#"><span class="ic">★</span> Saved</a>
-    <a href="#"><span class="ic">⤓</span> Exports</a>
   </nav>
   <div class="foot" id="authFoot">
     <div class="user"><div class="avatar">··</div><div><div style="color:#fff;font-weight:600">Loading…</div></div></div>
@@ -127,8 +135,8 @@
   <div class="content">
     <div id="view-feed">
     <div class="banner">
-      <span class="pill">● Monitoring live</span>
-      <div>Watching <b>EMA, EUR-Lex, HMA</b> and <b>27 national agencies</b>. <span id="wkline">3 high-impact changes this week.</span></div>
+      <span class="pill" id="livePill">Checking sources…</span>
+      <div><span id="liveTxt"></span> <span id="wkline"></span></div>
     </div>
 
     <div class="stats">
@@ -154,11 +162,21 @@
       <span class="fl">from</span><input type="date" id="xFrom" />
       <span class="fl">to</span><input type="date" id="xTo" />
       <button class="xbtn" onclick="exportRecord()">Download CSV</button>
-      <span class="fl xnote">Uses the country, subject and impact filters above.</span>
+      <button class="xbtn" onclick="exportPack()" title="Captured items, excluded items, daily source checks and changes, in one ZIP file">Download evidence pack</button>
+      <span class="fl xnote">The CSV uses all filters above. The evidence pack uses the country only.</span>
     </div>
 
     <div class="feed" id="feed"></div>
     </div><!-- /view-feed -->
+
+    <div id="view-checks" style="display:none">
+      <p class="pmeta" id="ckNote"></p><div class="ptable" id="ckWrap" style="overflow-x:auto"></div>
+    </div>
+    <div id="view-excluded" style="display:none">
+      <p class="pmeta" id="exNote"></p>
+      <div class="filters"><input class="search" id="exSearch" placeholder="Search excluded items…" oninput="renderExcluded()" /></div>
+      <div class="feed" id="exFeed"></div>
+    </div>
 
     <div id="view-prices" style="display:none">
       <div class="banner">
@@ -184,6 +202,8 @@
 <script>
 // Only live items are ever shown. FEED is "loading", "live", "empty" or "unavailable".
 let FEED = "loading";
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u||'') ? esc(u) : '';
 let DATA = [];
 const FLAGS = {EU:"🇪🇺",AT:"🇦🇹",BE:"🇧🇪",BG:"🇧🇬",HR:"🇭🇷",CY:"🇨🇾",CZ:"🇨🇿",DK:"🇩🇰",EE:"🇪🇪",FI:"🇫🇮",FR:"🇫🇷",DE:"🇩🇪",GR:"🇬🇷",EL:"🇬🇷",HU:"🇭🇺",IE:"🇮🇪",IT:"🇮🇹",LV:"🇱🇻",LT:"🇱🇹",LU:"🇱🇺",MT:"🇲🇹",NL:"🇳🇱",PL:"🇵🇱",PT:"🇵🇹",RO:"🇷🇴",SK:"🇸🇰",SI:"🇸🇮",ES:"🇪🇸",SE:"🇸🇪",IS:"🇮🇸",NO:"🇳🇴",LI:"🇱🇮",GB:"🇬🇧",UK:"🇬🇧"};
 const flagFor = c => FLAGS[(c||"").toUpperCase()] || "🏳️";
@@ -215,22 +235,22 @@ function render(){
   feed.innerHTML = rows.map(d=>`
     <div class="item">
       <div class="row1">
-        <span class="src">${d.flag||flagFor(d.country)} ${d.auth}</span>
-        <span class="subj">${d.subject}</span>
+        <span class="src">${d.flag||flagFor(d.country)} ${esc(d.auth)}</span>
+        <span class="subj">${esc(d.subject)}</span>
         <span class="imp ${d.impact}">${impLabel(d.impact)} impact</span>
       </div>
-      <h3>${d.title}</h3>
-      <div class="sum"><span class="aiflag">${d.mode==='heuristic'?'Source wording':'✦ AI summary'}</span> — ${d.sum}</div>
+      <h3>${esc(d.title)}</h3>
+      <div class="sum"><span class="aiflag">${(d.mode||'').startsWith('llm')?'✦ AI summary':'Source wording'}</span> — ${esc(d.sum)}</div>
       <div class="row2">
         <span>Effective / published: <b>${fmt(d.date)}</b></span><span class="dot"></span>
-        <span>Source: ${d.auth}</span><span class="dot"></span>
-        <a class="cite" href="${d.url||'#'}" target="_blank" rel="noopener">View official document ↗</a>
+        <span>Source: ${esc(d.auth)}</span><span class="dot"></span>
+        ${safeUrl(d.url)?`<a class="cite" href="${safeUrl(d.url)}" target="_blank" rel="noopener">View official document ↗</a>`:''}
       </div>
     </div>`).join("");
 }
 
 function updateStats(){
-  const wk=DATA;
+  const from=new Date(Date.now()-7*864e5).toISOString().slice(0,10), wk=DATA.filter(d=>d.date>=from);
   document.getElementById("s_total").textContent=wk.length;
   document.getElementById("s_high").textContent=wk.filter(d=>d.impact==="high").length;
   document.getElementById("s_med").textContent=wk.filter(d=>d.impact==="med").length;
@@ -253,21 +273,63 @@ async function loadLive(){
 }
 // ---- views + prices layer ----
 let pricesLoaded = false;
+const VIEWS = {
+  feed:['Live feed','Regulatory & pharmacovigilance changes across the EU — summarised and prioritised for you.'],
+  checks:['Source checks','Whether each source could be read, day by day (UTC).'],
+  excluded:['Excluded items','What VigiEye found and left out of your feed in the last 30 days, and why.'],
+  prices:['Prices & reimbursement','Official national medicine price and reimbursement lists, per country.']};
+let checksLoaded=false, excludedLoaded=false;
 function showView(v){
-  document.getElementById('view-feed').style.display   = v==='feed'   ? '' : 'none';
-  document.getElementById('view-prices').style.display = v==='prices' ? '' : 'none';
-  document.getElementById('nav-feed').classList.toggle('on', v==='feed');
-  document.getElementById('nav-prices').classList.toggle('on', v==='prices');
-  if(v==='prices'){
-    document.getElementById('viewTitle').textContent = 'Prices & reimbursement';
-    document.getElementById('viewSub').textContent = 'Official national medicine price and reimbursement lists, per country.';
-    if(!pricesLoaded){ pricesLoaded = true; loadPrices(); }
-  } else {
-    document.getElementById('viewTitle').textContent = 'Live feed';
-    document.getElementById('viewSub').textContent = 'Regulatory & pharmacovigilance changes across the EU — summarised and prioritised for you.';
+  for(const k of Object.keys(VIEWS)){
+    document.getElementById('view-'+k).style.display = v===k ? '' : 'none';
+    document.getElementById('nav-'+k).classList.toggle('on', v===k);
   }
+  document.getElementById('viewTitle').textContent = VIEWS[v][0];
+  document.getElementById('viewSub').textContent = VIEWS[v][1];
+  if(v==='prices' && !pricesLoaded){ pricesLoaded = true; loadPrices(); }
+  if(v==='checks' && !checksLoaded) loadChecks();
+  if(v==='excluded' && !excludedLoaded) loadExcluded();
 }
-
+const when = t => t ? fmt(t.slice(0,10))+' '+t.slice(11,16)+' UTC' : 'never';
+async function getJson(u){ const r=await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+async function loadStatus(){
+  const pill=document.getElementById('livePill'), txt=document.getElementById('liveTxt');
+  try{
+    const s=(await getJson('/api/source-checks')).status;
+    pill.textContent = !s.last_check ? 'No checks recorded yet' : s.answering===s.sources ? 'All sources answering' : `${s.sources-s.answering} sources need attention`;
+    txt.textContent = s.last_check ? `${s.answering} of ${s.sources} sources answered in the last 24 hours. Last check ${when(s.last_check)}.` : 'The first check is recorded with the next run.';
+  }catch(e){ pill.textContent='Source status not available'; txt.textContent=''; }
+}
+async function loadChecks(){
+  const w=document.getElementById('ckWrap'), n=document.getElementById('ckNote'); w.textContent='Loading…';
+  try{
+    const j=await getJson('/api/source-checks'); checksLoaded=true;
+    const days=[...new Set(j.days.map(d=>d.day))], by={};
+    j.days.forEach(d=>{(by[d.source_id]=by[d.source_id]||{c:d.country,a:d.authority,d:{}}).d[d.day]=d;});
+    const col={'Checked':['OK','#0f766e'],'Failed':['Failed','#e11d48'],'Answered, no items':['No items','#b45309'],'Not checked':['Not checked','#e11d48'],'Not checked yet':['Not yet','#64748b'],'Before check logging started':['No log','#94a3b8']};
+    const bad=s=>Object.values(s.d).filter(x=>['Failed','Answered, no items','Not checked'].includes(x.result)).length;
+    n.textContent='Sources with problems come first. OK means the source was read at least once that day. No items means it answered but nothing could be read, so it may be blocked or redesigned. No log means the day is before logging began.';
+    w.innerHTML='<table><thead><tr><th>Source</th>'+days.map(d=>`<th>${fmt(d).slice(0,-5)}</th>`).join('')+'</tr></thead><tbody>'+Object.entries(by).sort((a,b)=>bad(b[1])-bad(a[1])).map(([id,s])=>
+      `<tr><td><span class="prod">${flagFor(s.c)} ${esc(s.a)}</span><div class="form">${esc(id)}</div></td>`+days.map(d=>{const x=s.d[d],k=col[x.result];
+        return `<td title="${esc(x.result)}. ${x.checks} attempts, ${x.new} new, ${x.excluded} excluded"><b style="color:${k[1]}">${k[0]}</b></td>`;}).join('')+'</tr>').join('')+'</tbody></table>';
+  }catch(e){ w.innerHTML='<div class="empty">Source checks could not be loaded. Please try again shortly.</div>'; }
+}
+let EXC=[], EXMORE=false;
+async function loadExcluded(){
+  const f=document.getElementById('exFeed'); f.textContent='Loading…';
+  try{ const j=await getJson('/api/excluded'); EXC=j.items; EXMORE=j.more; excludedLoaded=true; renderExcluded(); }
+  catch(e){ f.innerHTML='<div class="empty">Excluded items could not be loaded. Please try again shortly.</div>'; }
+}
+function renderExcluded(){
+  const q=document.getElementById('exSearch').value.trim().toLowerCase();
+  const r=EXC.filter(d=>!q||(d.title+' '+d.authority+' '+d.reason).toLowerCase().includes(q));
+  document.getElementById('exNote').textContent = `${r.length} items`+(EXMORE?' (the newest 500; download the evidence pack for all)':'')+'. If something here matters to you, ask for a review and we will look at it again.';
+  document.getElementById('exFeed').innerHTML = r.map(d=>`<div class="item"><div class="row1"><span class="src">${flagFor(d.country)} ${esc(d.authority)}</span><span class="subj">${esc(d.how)}</span></div>
+    <h3>${esc(d.title)}</h3>${d.reason?`<div class="sum">Reason: ${esc(d.reason)}</div>`:''}
+    <div class="row2"><span>Found: <b>${fmt(d.ingested_at.slice(0,10))}</b></span>${safeUrl(d.source_url)?`<span class="dot"></span><a class="cite" href="${safeUrl(d.source_url)}" target="_blank" rel="noopener">View official document ↗</a>`:''}
+    <span class="dot"></span><a class="cite" href="mailto:info@vigi-eye.com?subject=${encodeURIComponent('Review excluded item '+d.id)}">Ask for a review</a></div></div>`).join('')
+    || '<div class="empty">Nothing excluded matches.</div>';
+}
 const CNAMES = {FR:'France',IT:'Italy',ES:'Spain',DE:'Germany',BE:'Belgium',NL:'Netherlands',PT:'Portugal',PL:'Poland',SI:'Slovenia',RO:'Romania',GR:'Greece',HR:'Croatia',BG:'Bulgaria',CY:'Cyprus',EU:'EU'};
 const CURSYM = {EUR:'€',PLN:'zł',RON:'lei',BGN:'лв',HRK:'kn',CZK:'Kč',HUF:'Ft',GBP:'£'};
 const pFmt = (n, cur) => {
@@ -394,7 +456,12 @@ async function billingPortal(){
   try{ const j = await (await fetch('/billing/portal',{method:'POST'})).json();
     if(j && j.url) location.href = j.url; else alert((j&&j.error)||'Billing portal unavailable.'); }catch(e){}
 }
-init(); loadLive(); loadAuth();
+init(); loadLive(); loadAuth(); loadStatus();
+function exportPack(){
+  const q=new URLSearchParams();
+  for(const [k,id] of [["start","xFrom"],["end","xTo"],["country","fCountry"]]){const v=document.getElementById(id).value; if(v) q.set(k,v);}
+  window.location="/app/evidence-pack.zip?"+q.toString();
+}
 function exportRecord(){
   const q=new URLSearchParams();
   const f=document.getElementById('xFrom').value, t=document.getElementById('xTo').value;

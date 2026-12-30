@@ -5,11 +5,20 @@ import tempfile
 
 os.environ["VIGIRADAR_DB"] = os.path.join(tempfile.mkdtemp(), "t.db")
 os.environ.pop("DATABASE_URL", None)
+if os.getenv("TEST_DATABASE_URL"):          # run the same checks on Postgres (use a throwaway database)
+    os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
+os.environ["DISABLE_SCHEDULER"] = "1"
+
+import csv
+import io
+import json
+import zipfile
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import articles, frameworks_data as fd, ingest, main, news_pages, official, scrapers, sources, store, takedowns
+from app import articles, evidence, frameworks_data as fd, ingest, main, news_pages, official, scrapers, sources, store, takedowns
 
 c = TestClient(main.app)
 
@@ -21,9 +30,9 @@ def _row(i="r1", **k):
 
 @pytest.fixture(autouse=True)
 def clean():
+    store._meta.drop_all(store._engine)     # evidence tables refuse DELETE, so start from new tables
+    store._READY["v"] = False
     store.init()
-    with store._engine.begin() as x:
-        x.execute(store.updates.delete())
     news_pages.clear_shared()
 
 
@@ -108,3 +117,151 @@ def test_urs10_unknown_country_is_404():
 
 def test_urs11_dates_in_romanian_addresses():
     assert scrapers._url_date("https://www.anm.ro/anunt-important-28-10-2026/") == "2026-10-28"
+
+
+# --- evidence: excluded items, source checks, change history -------------------------------
+
+TODAY = date.today().isoformat()
+
+
+@pytest.fixture
+def paid(monkeypatch):
+    monkeypatch.setattr(main, "_plan_ok", lambda s: True)
+    monkeypatch.setattr(main, "_current_user", lambda s: {"email": "tester@example.com"})
+
+
+def _item(i, title="Notice for companies", **k):
+    return {"id": i, "source_id": "bda-news", "country": "BG", "authority": "BDA", "title": title,
+            "link": f"https://www.bda.bg/{i}", "description": "d", "published": TODAY, **k}
+
+
+def _feed(monkeypatch, items, verdict=None):
+    monkeypatch.setattr(sources, "fetch_raw_items", lambda s: items)
+    monkeypatch.setattr(ingest.summarise, "summarise_item", lambda i, default_subject: {
+        "subject": default_subject, "impact": "med", "summary": "s", "mode": "llm", **(verdict or {"relevant": True})})
+
+
+def _pack():
+    z = zipfile.ZipFile(io.BytesIO(c.get("/app/evidence-pack.zip").content))
+    return {n: z.read(n).decode("utf-8-sig") for n in z.namelist()}
+
+
+def test_urs12_ai_rejected_item_is_visible_with_its_reason(monkeypatch, paid):
+    _feed(monkeypatch, [_item("a")], {"relevant": False, "reason": "Staff news"})
+    ingest.run_ingest(only=["bda-news"])
+    assert c.get("/api/updates").json()["updates"] == []
+    r = c.get("/api/excluded").json()["items"]
+    assert [(x["id"], x["reason"]) for x in r] == [("a", "Staff news")] and "AI" in r[0]["how"]
+
+
+def test_urs12_item_rejected_during_translation_keeps_the_reason(monkeypatch, paid):
+    store.upsert(_row(country="BG", mode="llm"))
+    ans = json.dumps([{"i": 0, "en": "x", "relevant": False, "reason": "Job vacancy"}])
+
+    class M:
+        def create(self, **k):
+            return type("R", (), {"content": [type("B", (), {"type": "text", "text": ans})()]})()
+    monkeypatch.setattr(ingest.llm_router, "client", lambda k: type("C", (), {"messages": M()})())
+    monkeypatch.setattr(type(main.settings), "anthropic_api_key", "k", raising=False)
+    try:
+        object.__setattr__(main.settings, "anthropic_api_key", "k")
+        assert ingest.translate_titles()["irrelevant"] == 1
+    finally:
+        object.__setattr__(main.settings, "anthropic_api_key", "")
+    assert c.get("/api/excluded").json()["items"][0]["reason"] == "Job vacancy"
+    assert any(h["field"] == "mode" and h["new_value"] == "irrelevant" for h in evidence.history(TODAY, TODAY))
+
+
+def test_urs12_fixed_filter_removals_are_kept(monkeypatch, paid):
+    _feed(monkeypatch, [_item("n", screened="Procedural document")])
+    ingest.run_ingest(only=["bda-news"])
+    assert c.get("/api/excluded").json()["items"][0]["how"] == "Removed by a fixed filter"
+    assert c.get("/news/item/u/n").status_code == 404
+
+
+def test_urs12_restore_needs_token_name_and_reason_and_is_logged(monkeypatch):
+    _feed(monkeypatch, [_item("a")], {"relevant": False, "reason": "x"})
+    ingest.run_ingest(only=["bda-news"])
+    body = {"reason": "Relevant to MAHs", "by": "QA reviewer"}
+    assert c.post("/admin/updates/a/restore", json=body).status_code == 401
+    monkeypatch.setattr(type(main.settings), "admin_token", "t", raising=False)
+    try:
+        object.__setattr__(main.settings, "admin_token", "t")
+        h = {"X-Admin-Token": "t"}
+        assert c.post("/admin/updates/a/restore", json={"reason": "", "by": ""}, headers=h).status_code == 400
+        assert c.post("/admin/updates/a/restore", json=body, headers=h).status_code == 200
+    finally:
+        object.__setattr__(main.settings, "admin_token", "")
+    assert [u["id"] for u in c.get("/api/updates").json()["updates"]] == ["a"]
+    assert any(x["actor"] == "QA reviewer" and x["reason"] == "Relevant to MAHs" for x in evidence.history(TODAY, TODAY))
+
+
+def test_urs13_every_attempt_is_recorded_with_its_outcome(monkeypatch):
+    def f(s):
+        if s.id == "bda-news":
+            raise RuntimeError("down")
+        return [] if s.id == "bda-industry" else [_item("q", country="SE", authority=s.authority)]
+    _feed(monkeypatch, [])
+    monkeypatch.setattr(sources, "fetch_raw_items", f)
+    ingest.run_ingest(only=["bda-news", "bda-industry", "lakemedelsverket"])
+    got = {r["source_id"]: r["result"] for r in evidence.checks_by_day(TODAY, TODAY) if r["checks"]}
+    assert got == {"bda-news": "Failed", "bda-industry": "Answered, no items", "lakemedelsverket": "Checked"}
+    s = evidence.latest_status()
+    assert s["answering"] == 1 and {p["source_id"] for p in s["problems"]} == {"bda-news", "bda-industry"}
+
+
+def test_urs13_missed_day_is_not_reported_as_checked():
+    src = next(s for s in sources.SOURCES if s.id == "bda-news")
+    old = (date.today() - timedelta(days=3)).isoformat()
+    evidence.record_check(src, "feed", "r", old + "T05:00:00+00:00", "ok", fetched=1)
+    got = [r["result"] for r in evidence.checks_by_day((date.today() - timedelta(days=4)).isoformat(), TODAY, "BG") if r["source_id"] == "bda-news"]
+    assert got == ["Before check logging started", "Checked", "Not checked", "Not checked", "Not checked yet"]
+
+
+def test_urs13_items_over_the_limit_are_counted_then_captured(monkeypatch):
+    _feed(monkeypatch, [_item(str(i)) for i in range(3)])
+    assert ingest.run_ingest(per_source=2, only=["bda-news"])["by_source"]["bda-news"]["deferred"] == 1
+    ingest.run_ingest(per_source=2, only=["bda-news"])
+    assert store.count() == 3
+
+
+def test_urs14_change_keeps_capture_time_and_old_value():
+    store.upsert(_row())
+    t0 = store.get_any("r1")["ingested_at"]
+    store.upsert(_row(title="Corrected"), reason="Correction", actor="Editor")
+    store.upsert(_row(title="Corrected"))
+    h = evidence.history(TODAY, TODAY)
+    assert store.get_any("r1")["ingested_at"] == t0
+    assert [(x["field"], x["old_value"], x["new_value"], x["reason"], x["actor"]) for x in h] == [("title", "Test notice", "Corrected", "Correction", "Editor")]
+
+
+@pytest.mark.parametrize("table", ["update_history", "source_checks"])
+@pytest.mark.parametrize("op", ["update", "delete"])
+def test_urs14_evidence_cannot_be_edited_or_deleted(table, op):
+    store.upsert(_row())
+    store.amend("r1", {"title": "x"}, "r", "a")
+    evidence.record_check(sources.SOURCES[0], "feed", "r", TODAY + "T01:00:00", "ok")
+    t = getattr(store, table)
+    with pytest.raises(Exception, match="append-only"):
+        with store._engine.begin() as x:
+            x.execute(t.delete() if op == "delete" else t.update().values(**{"reason" if table == "update_history" else "error": "z"}))
+
+
+def test_urs15_evidence_needs_a_paid_plan():
+    for p in ("/api/excluded", "/api/source-checks", "/app/evidence-pack.zip"):
+        assert c.get(p).status_code == 403
+
+
+def test_urs15_pack_holds_all_four_parts_and_is_safe_to_open(monkeypatch, paid):
+    _feed(monkeypatch, [_item("a", title="=HYPERLINK(1) notice"), _item("b", screened="Procedural document")])
+    ingest.run_ingest(only=["bda-news"])
+    store.amend("a", {"impact": "high"}, "Review", "Editor")
+    p = _pack()
+    assert sorted(p) == ["1-captured.csv", "2-excluded.csv", "3-source-checks.csv", "4-changes.csv", "README.txt"]
+    rows = list(csv.DictReader(io.StringIO(p["1-captured.csv"])))
+    assert rows[0]["Title"].startswith("'=") and rows[0]["Summary type"] == "AI summary"
+    assert "Procedural document" in p["2-excluded.csv"] and "Editor" in p["4-changes.csv"] and "Complete: yes" in p["README.txt"]
+
+
+def test_urs15_translated_ai_summaries_are_labelled_as_ai():
+    assert evidence.summary_type("llm~") == "AI summary" and evidence.summary_type("heuristic~") == "Source wording"

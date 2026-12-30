@@ -39,6 +39,7 @@ Return ONLY a JSON object with exactly these keys:
 - "impact": one of "high", "med", "low" (high = urgent safety/PRAC/referral/restriction; low = fees/agendas/administrative).
 - "headline": if the title is not in English, a faithful English translation of the title (max 15 words, no added facts); otherwise "".
 - "relevant": false only if the item has nothing to do with medicines, medical devices, clinical trials, pharmacovigilance, quality/GMP, pricing/reimbursement or pharma compliance (e.g. food, cosmetics, staff news, building closures); otherwise true.
+- "reason": if relevant is false, why, in at most 15 words; otherwise "".
 
 JSON only, no markdown fences."""
 
@@ -82,7 +83,8 @@ def summarise_item(item: dict, default_subject: str = "") -> dict:
         summary = (data.get("summary") or "").strip() or item.get("title", "")
         headline = (data.get("headline") or "").strip()
         return {"summary": summary, "subject": subject, "impact": impact, "mode": "llm",
-                "headline": headline[:200] if headline else "", "relevant": data.get("relevant", True) is not False}
+                "headline": headline[:200] if headline else "", "relevant": data.get("relevant", True) is not False,
+                "reason": str(data.get("reason") or "").strip()[:200]}
     except Exception as e:  # any API/parse failure -> deterministic fallback
         log.warning("summarise fell back to heuristic: %s", e)
         return _fallback(item, default_subject)

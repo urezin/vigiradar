@@ -284,10 +284,11 @@ def fetch_raw_items(source: Source, timeout: float = 20.0) -> list[dict]:
             link = urljoin(source.feed_url, link)
         desc = (getattr(e, "summary", "") or getattr(e, "description", "") or "").strip()
         published = (getattr(e, "published", "") or getattr(e, "updated", "") or "").strip()
-        if not title or _is_noise(title):
+        if not title:
             continue
-        if not feed_relevant(source.id, title, desc):
-            continue
+        # items a fixed filter removes are kept and stored as excluded, so customers can check the filter
+        screened = ("Procedural document (agenda, minutes, presentation or similar)" if _is_noise(title) else
+                    "" if feed_relevant(source.id, title, desc) else "No health or medicines keyword in the title or description")
         items.append({
             "id": item_id(source.id, link, title),
             "source_id": source.id,
@@ -297,5 +298,6 @@ def fetch_raw_items(source: Source, timeout: float = 20.0) -> list[dict]:
             "link": link,
             "description": desc,
             "published": published,
+            "screened": screened,
         })
     return items
