@@ -51,6 +51,13 @@ SCRAPERS: list[Scraper] = [
             r"/fr/actualites/20\d\d/", "Fees & guidance", verified=True, language="fr", seed_hidden=True),
     Scraper("hhs-oig", "US", "HHS OIG", "https://oig.hhs.gov/fraud/enforcement/",
             r"/fraud/enforcement/[a-z0-9\-]{20,}/?$", "Compliance & enforcement", verified=True, seed_hidden=True),
+    Scraper("anmdmr", "RO", "ANMDMR",
+            "https://www.anm.ro/medicamente-de-uz-uman/anunturi-importante-medicamente-de-uz-uman/",
+            r"^https://www\.anm\.ro/(en/)?(anunt-important|important-notification)-\d{2}-\d{2}-\d{4}(-\d+)?/",
+            "Signal management", language="ro", seed_hidden=True),
+    Scraper("hpra", "IE", "HPRA", "https://www.hpra.ie/",
+            r"/(news-events/news|safety-information/safety-notices)/article/[a-z0-9-]+",
+            "Signal management", seed_hidden=True),
     # NOTE: AIFA (IT) and BfArM (DE) moved to RSS connectors in app/sources.py —
     # their news lists are JavaScript-rendered, so HTML scraping returned nothing.
     # They now consume the agencies' underlying RSS feeds instead.
@@ -92,6 +99,12 @@ def _guess_date(text_near: str) -> str:
     return ""
 
 
+def _url_date(url: str) -> str:
+    """Date in an article address such as /anunt-important-28-10-2026/ (ANMDMR)."""
+    m = re.search(r"-(\d{2})-(\d{2})-(20\d{2})(?:-\d+)?/?$", url)
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else ""
+
+
 def fetch_raw_items(scraper: Scraper, timeout: float = 20.0, cap: int = 40) -> list[dict]:
     """Fetch a listing page, extract news links, normalise to raw items."""
     import httpx
@@ -119,7 +132,7 @@ def fetch_raw_items(scraper: Scraper, timeout: float = 20.0, cap: int = 40) -> l
         seen.add(url)
         # best-effort date from surrounding text (list rows often carry a date)
         near = a.find_parent(["article", "li", "div"])
-        date = _guess_date(title) or _guess_date(near.get_text(" ", strip=True) if near else "")
+        date = _guess_date(title) or _url_date(url) or _guess_date(near.get_text(" ", strip=True) if near else "")
         items.append({
             "id": item_id(scraper.id, url, title),
             "source_id": scraper.id,

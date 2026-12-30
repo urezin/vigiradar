@@ -23,7 +23,7 @@ _OFFICIAL = (
     "cbg-meb.nl", "igj.nl", "zorginstituutnederland.nl", "urpl.gov.pl", "gov.pl", "infarmed.pt", "anm.ro",
     "sukl.sk", "jazmp.si", "aemps.gob.es", "sanidad.gob.es", "lakemedelsverket.se", "tlv.se",
     "dmp.no", "legemiddelverket.no", "ima.is", "lyfjastofnun.is", "nice.org.uk", "mhra.gov.uk",
-    "eur-lex.europa.eu", "health.ec.europa.eu",
+    "eur-lex.europa.eu", "health.ec.europa.eu", "efpia.eu", "goeg.at", "oecd.org",
 )
 
 
@@ -36,6 +36,8 @@ def is_official(url: str | None) -> bool:
         return False
     if not host:
         return True            # relative link = our own site
+    if host == "via.tt.se":     # Swedish wire: only the Medical Products Agency's own newsroom
+        return "publisherId=3235477" in url
     if host.endswith(".gov") or ".gov." in host or host.endswith(".gv.at"):
         return True
     return any(host == d or host.endswith("." + d) for d in _OFFICIAL)

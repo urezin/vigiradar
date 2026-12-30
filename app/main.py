@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .config import settings
-from .data import UPDATES, COUNTRIES, SUBJECTS
+from .data import COUNTRIES, SUBJECTS
 from . import (store, ingest as ingest_mod, digest as digest_mod, emailer,
                prices as prices_mod, auth as auth_mod, billing as billing_mod,
                compliance as compliance_mod, medmonitor as medmonitor_mod,
@@ -67,6 +67,8 @@ app.include_router(litmonitor_mod.router)
 # Public portal (home, PDUFA, approvals, safety, drugs, companies, insights, ticker)
 # and the EU catalyst calendar + radar. "/" is the portal; the module hub is /hub.
 app.include_router(news_pages_mod.router)
+from . import frameworks as frameworks_mod
+app.include_router(frameworks_mod.router)   # countries, market access, compliance frameworks, legislation
 from . import cp_email as cp_email_mod
 app.include_router(cp_email_mod.router)
 from . import cp_market as cp_market_mod
@@ -274,22 +276,15 @@ def meta():
 
 
 def _current_updates(country=None, subject=None, impact=None) -> tuple[list[dict], str]:
-    """Live rows from the store once ingested; curated sample otherwise."""
+    """Stored rows with status "live"; no rows with "empty" or "unavailable" otherwise.
+    Never substitutes example content: users rely on this feed as evidence."""
     try:
         store.init()
         if store.count() > 0:
             return store.query(country=country, subject=subject, impact=impact), "live"
+        return [], "empty"
     except Exception:
-        pass
-    rows = UPDATES
-    if country:
-        rows = [r for r in rows if r["country"] == country]
-    if subject:
-        rows = [r for r in rows if r["subject"] == subject]
-    if impact:
-        rows = [r for r in rows if r["impact"] == impact]
-    rows = sorted(rows, key=lambda r: r["date"], reverse=True)
-    return rows, "sample"
+        return [], "unavailable"
 
 
 @app.get("/api/updates")
@@ -449,6 +444,8 @@ def admin_digest_send(to: str, country: str | None = None, subject: str | None =
     if not settings.admin_token or x_admin_token != settings.admin_token:
         raise HTTPException(status_code=401, detail="Invalid or missing admin token.")
     rows, src = _current_updates(country, subject, None)
+    if src != "live":
+        raise HTTPException(status_code=503, detail=f"Digest not sent: the feed is {src}.")
     html = digest_mod.render_html(rows, scope_label=f"{country or 'EU'} · {subject or 'all subjects'}",
                                   app_url=settings.app_base_url)
     result = emailer.send(to, "Your VigiEye digest — this week", html)

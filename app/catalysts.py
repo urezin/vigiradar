@@ -220,10 +220,10 @@ def _page(title: str, description: str, canonical: str, body: str,
 <link rel="alternate" type="text/calendar" title="VigiEye EU regulatory calendar" href="{_base()}/calendar.ics">
 <style>{_CSS}</style>{ld}</head><body>
 <nav><div class="wrap"><a class="logo" href="/">{_brand.mark_svg(26, light=True)}<span>Vigi<b>Eye</b></span></a>
-<div class="nl"><a href="/news">News</a><a class="hide2" href="/safety">Safety</a><a class="hide2" href="/pdufa">PDUFA</a><a class="hide" href="/drugs">Drugs</a><a class="hide" href="/welcome">Enterprise</a><a href="/reader/login">Sign in</a><a class="cta" href="/newsletter">Daily email</a></div></div></nav>
+<div class="nl"><a href="/news">News</a><a class="hide2" href="/safety">Safety</a><a class="hide2" href="/countries">Countries</a><a class="hide" href="/pdufa">PDUFA</a><a class="hide" href="/drugs">Drugs</a><a class="hide" href="/welcome">Enterprise</a><a href="/reader/login">Sign in</a><a class="cta" href="/newsletter">Daily email</a></div></div></nav>
 {body}
 <footer><div class="wrap">VigiEye · EU pharmacovigilance &amp; regulatory monitoring. Every date links to its official source; always confirm against the source before acting.
- · <a href="/">Home</a> · <a href="/news/pharmacovigilance">Pharmacovigilance</a> · <a href="/news/regulatory">Regulatory</a> · <a href="/news/market-access">Market access</a> · <a href="/news/quality">Quality &amp; compliance</a> · <a href="/safety">Safety hub</a> · <a href="/guidelines">Guidelines</a> · <a href="/feed.xml">RSS</a> · <a href="/pdufa">PDUFA calendar</a> · <a href="/approvals">Approvals</a> · <a href="/safety">Safety</a> · <a href="/drugs">Drugs</a> · <a href="/calendar">EU calendar</a> · <a href="/calendar.ics">iCal</a> · <a href="/radar">News</a> · <a href="/insights">Insights</a> · <a href="/newsletter">Newsletter</a> · <a href="/embed">Embed ticker</a> · <a href="/welcome">Enterprise</a><div style="margin-top:10px">Published by PQRA, Marousi, Athens · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/editorial-policy">Editorial policy</a> · <a href="/privacy">Privacy &amp; cookies</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div><div style="margin-top:8px;font-size:12.5px;opacity:.8">{_legal_note}</div></div></footer>
+ · <a href="/">Home</a> · <a href="/news/pharmacovigilance">Pharmacovigilance</a> · <a href="/news/regulatory">Regulatory</a> · <a href="/news/market-access">Market access</a> · <a href="/news/quality">Quality &amp; compliance</a> · <a href="/safety">Safety hub</a> · <a href="/guidelines">Guidelines</a> · <a href="/countries">Countries</a> · <a href="/legislation">EU legislation</a> · <a href="/frameworks">Compliance frameworks</a> · <a href="/market-access">Market access hub</a> · <a href="/feed.xml">RSS</a> · <a href="/pdufa">PDUFA calendar</a> · <a href="/approvals">Approvals</a> · <a href="/safety">Safety</a> · <a href="/drugs">Drugs</a> · <a href="/calendar">EU calendar</a> · <a href="/calendar.ics">iCal</a> · <a href="/radar">News</a> · <a href="/insights">Insights</a> · <a href="/newsletter">Newsletter</a> · <a href="/embed">Embed ticker</a> · <a href="/welcome">Enterprise</a><div style="margin-top:10px">Published by PQRA, Marousi, Athens · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/editorial-policy">Editorial policy</a> · <a href="/privacy">Privacy &amp; cookies</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></div><div style="margin-top:8px;font-size:12.5px;opacity:.8">{_legal_note}</div></div></footer>
 <script>
 async function vgSub(form){{const i=form.querySelector('input[type=email]'),m=form.parentNode.querySelector('.msg');
  m.textContent='…';try{{const r=await fetch('/calendar/subscribe',{{method:'POST',headers:{{'Content-Type':'application/json'}},
@@ -475,7 +475,7 @@ def admin_send_weekly(dry_run: bool = True, x_admin_token: str = Header(default=
 
 @router.get("/radar", response_class=HTMLResponse, include_in_schema=False)
 def radar_page():
-    from . import main as _main   # late import: reuse the live/sample switch
+    from . import main as _main   # late import
     rows, src = _main._current_updates()
     from .portal_pages import _relevant
     rows = [r for r in rows if _relevant(r)][:40]
@@ -487,7 +487,7 @@ def radar_page():
         f'<h3 style="margin-top:6px">{_e(r.get("title"))}</h3><p>{_e(r.get("summary"))}</p>'
         + (f'<p><a href="{_e(r.get("source_url"))}" rel="noopener" target="_blank">Official source →</a></p>' if r.get("source_url") else "")
         + '</div>' for r in rows) or '<div class="empty">No updates yet.</div>'
-    note = "" if src == "live" else '<p style="color:var(--mut);font-size:13px">Showing a curated sample while the live feed warms up.</p>'
+    note = "" if src == "live" else '<p style="color:var(--mut);font-size:13px">The live feed is not available right now. No updates are shown until it is back.</p>'
     body = f"""<header class="hero"><div class="wrap"><h1>EU regulatory radar: the latest pharmacovigilance &amp; regulatory changes</h1>
 <p>What EMA, HMA/CMDh, EUR-Lex and national agencies published recently, summarised in plain language with a link to each official source.</p>
 {_subscribe_box("radar")}</div></header><main class="wrap" style="padding-top:18px">{note}{items}
@@ -520,8 +520,8 @@ def sitemap():
     try:
         from . import portal_pages, news_pages
         urls += news_pages.sitemap_urls() + portal_pages.sitemap_urls()
-        from . import health_tools
-        urls += health_tools.sitemap_urls()
+        from . import health_tools, frameworks
+        urls += health_tools.sitemap_urls() + frameworks.sitemap_urls()
     except Exception:
         pass
     urls += [(f"/calendar/{e['slug']}", "weekly", "0.7") for e in load_events() if e["status"] != "past"]

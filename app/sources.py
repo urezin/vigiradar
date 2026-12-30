@@ -144,6 +144,11 @@ SOURCES: list[Source] = [
     Source("infarmed-press", "PT", "INFARMED",
            "https://www.infarmed.pt/web/infarmed/rss-comunicados-de-imprensa/-/asset_publisher/19JAuDBUnYuY/rss?p_p_cacheability=cacheLevelFull",
            "Fees & guidance", "pt"),
+    Source("bda-news", "BG", "BDA", "https://www.bda.bg/bg/208-news-bg?format=feed&type=rss", "Signal management", "bg"),
+    Source("bda-industry", "BG", "BDA", "https://www.bda.bg/bg/business-info-bg/58-messages-biz?format=feed&type=rss",
+           "Fees & guidance", "bg"),
+    Source("lakemedelsverket", "SE", "Läkemedelsverket", "https://via.tt.se/rss/releases/latest?publisherId=3235477",
+           "Shortages & recalls", "sv"),
     # --- EU institutions
     Source("act-eu", "EU", "ACT EU", "https://accelerating-clinical-trials.europa.eu/node/2/rss_en",
            "Clinical trials (CTR)"),

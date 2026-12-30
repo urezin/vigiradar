@@ -167,11 +167,16 @@ def list_articles(limit: int = 30, kind: str | None = None) -> list[dict]:
         if article_blocked(a):
             continue
         out.append(a)
+    from .editorial_seed import SEED
+    out += [a for a in SEED if (not kind or a["type"] == kind) and not article_blocked(a)]
     out.sort(key=lambda a: (a.get("date", ""), a.get("type") == "opinion"), reverse=True)
     return out[:limit]
 
 
 def get_article(slug: str) -> dict | None:
+    from .editorial_seed import BY_SLUG
+    if slug in BY_SLUG:
+        return None if article_blocked(BY_SLUG[slug]) else BY_SLUG[slug]
     a = pd.analysis_get(f"article:{slug}")
     if not a:
         return None

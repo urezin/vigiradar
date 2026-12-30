@@ -38,7 +38,7 @@ from . import gate as _gate
 router = APIRouter()
 _e, _fmt, _base = cal._e, cal._fmt, cal._base
 
-FLAG = {"MT": "🇲🇹", "LU": "🇱🇺", "HR": "🇭🇷", "NO": "🇳🇴", "IS": "🇮🇸", "AT": "🇦🇹", "BE": "🇧🇪", "BG": "🇧🇬", "CZ": "🇨🇿", "DK": "🇩🇰", "EE": "🇪🇪", "FI": "🇫🇮", "GR": "🇬🇷", "HU": "🇭🇺", "PT": "🇵🇹", "SK": "🇸🇰", "SI": "🇸🇮", "PL": "🇵🇱", "RO": "🇷🇴", "CA": "🇨🇦", "INT": "🌐", "SE": "🇸🇪", "IE": "🇮🇪", "NL": "🇳🇱", "UK": "🇬🇧", "US": "🇺🇸", "EU": "🇪🇺", "US": "🇺🇸", "UK": "🇬🇧", "DE": "🇩🇪", "FR": "🇫🇷", "ES": "🇪🇸", "IT": "🇮🇹", "NL": "🇳🇱",
+FLAG = {"CY": "🇨🇾", "CH": "🇨🇭", "LV": "🇱🇻", "LT": "🇱🇹", "MT": "🇲🇹", "LU": "🇱🇺", "HR": "🇭🇷", "NO": "🇳🇴", "IS": "🇮🇸", "AT": "🇦🇹", "BE": "🇧🇪", "BG": "🇧🇬", "CZ": "🇨🇿", "DK": "🇩🇰", "EE": "🇪🇪", "FI": "🇫🇮", "GR": "🇬🇷", "HU": "🇭🇺", "PT": "🇵🇹", "SK": "🇸🇰", "SI": "🇸🇮", "PL": "🇵🇱", "RO": "🇷🇴", "CA": "🇨🇦", "INT": "🌐", "SE": "🇸🇪", "IE": "🇮🇪", "NL": "🇳🇱", "UK": "🇬🇧", "US": "🇺🇸", "EU": "🇪🇺", "US": "🇺🇸", "UK": "🇬🇧", "DE": "🇩🇪", "FR": "🇫🇷", "ES": "🇪🇸", "IT": "🇮🇹", "NL": "🇳🇱",
         "IE": "🇮🇪", "SE": "🇸🇪", "BE": "🇧🇪", "INT": "🌐", "CA": "🇨🇦"}
 SEC_COLOR = {"regulatory": "#0369a1", "clinical-trials": "#0e7490", "pharmacovigilance": "#be123c", "quality": "#b45309",
              "market-access": "#6d28d9", "industry": "#0f766e"}
@@ -223,6 +223,9 @@ def _real_summary(r: dict) -> bool:
 
 def _section_extra(section: str | None) -> str:
     """Clinical trials front: legislation & guidance block + newly registered Phase 3 trials."""
+    if section == "market-access":
+        from .frameworks import access_teaser
+        return access_teaser()
     if section != "clinical-trials":
         return ""
     allr = _company_press(limit=1500)
@@ -439,7 +442,9 @@ def _secbar(active: str | None = None) -> str:
         href = f"/news/{k}" if k else "/"
         on = (active == k) if k else active == "home"
         links.append(f'<a class="{"on" if on else ""}" style="--c:{c}" href="{href}">{_e(label)}</a>')
-    for href, label, c, key in (("/analysis", "Analysis & opinion", "#0f172a", "analysis"), ("/safety", "Safety hub", "#be123c", "safety"), ("/guidelines", "Guidelines", "#6d28d9", "guidelines"),
+    for href, label, c, key in (("/countries", "Countries", "#0f766e", "countries"), ("/legislation", "EU legislation", "#0369a1", "legislation"),
+                                ("/frameworks", "Compliance rules", "#b45309", "frameworks"), ("/analysis", "Analysis & opinion", "#0f172a", "analysis"),
+                                ("/safety", "Safety hub", "#be123c", "safety"), ("/guidelines", "Guidelines", "#6d28d9", "guidelines"),
                                 ("/pdufa", "PDUFA", "#0369a1", "pdufa"), ("/approvals", "Approvals", "#0369a1", "approvals"),
                                 ("/calendar", "Calendar", "#0f766e", "calendar"), ("/health-tools", "Free health tools", "#16a34a", "health-tools")):
         links.append(f'<a class="{"on" if active == key else ""}" style="--c:{c}" href="{href}">{label}</a>')
@@ -482,6 +487,11 @@ def _mast(sub: str) -> str:
 
 
 # --- home ----------------------------------------------------------------------------------
+
+def _start_here() -> str:
+    from .frameworks import start_here
+    return start_here()
+
 
 @router.get("/", response_class=HTMLResponse, include_in_schema=False)
 def home():
@@ -540,6 +550,7 @@ def home():
     ed = editorial_row(3)
     body = f"""{_ticker()}{_secbar("home")}
 {hero or '<div class="wrap"><p class="note" style="margin:24px 0">The news feeds are loading for the first time. Check back in a few minutes.</p></div>'}
+{_start_here()}
 {_pulse(rows)}
 {f'<section class="band"><div class="wrap">{ed}</div></section>' if ed else ""}
 <section class="band"><div class="wrap"><div class="body3" style="margin-top:0"><div><div class="row-h big"><span>Latest</span><a href="/news">All news →</a></div>

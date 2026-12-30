@@ -182,48 +182,9 @@
 </div>
 
 <script>
-const SAMPLE = [
-  {country:"EU", flag:"🇪🇺", auth:"EMA", subject:"Signal management", impact:"high", date:"2026-08-11",
-   title:"GVP Module IX (Rev 2) — revised expectations for signal validation",
-   sum:"EMA updated Good Pharmacovigilance Practices Module IX. Signal validation must now document data-source lag and include a structured benefit-risk note within 30 days. Applies to all MAHs operating in the EU."},
-  {country:"EU", flag:"🇪🇺", auth:"EMA · PRAC", subject:"Signal management", impact:"high", date:"2026-08-08",
-   title:"PRAC signals recommendation — August cycle",
-   sum:"PRAC recommended SmPC updates for two substance classes following new signal assessments. MAHs of affected products should prepare variations within the standard timetable."},
-  {country:"EU", flag:"🇪🇺", auth:"EUR-Lex", subject:"Clinical trials (CTR)", impact:"med", date:"2026-08-07",
-   title:"Corrigendum to CTR transitional provisions",
-   sum:"A corrigendum clarifies the deadline for transitioning legacy trials to the Clinical Trials Regulation framework. No change to substance, but the reference date wording is amended."},
-  {country:"FR", flag:"🇫🇷", auth:"ANSM", subject:"Falsified medicines", impact:"high", date:"2026-08-06",
-   title:"Updated national procedure for suspected falsified medicine reporting",
-   sum:"ANSM introduced a new reporting channel and a 24-hour notification expectation for suspected falsified products in the French supply chain. Affects wholesalers and MAHs distributing in France."},
-  {country:"DE", flag:"🇩🇪", auth:"BfArM", subject:"PSUR / PBRER", impact:"med", date:"2026-08-05",
-   title:"PSUR submission portal — new metadata requirements",
-   sum:"BfArM now requires additional national metadata on PSUR submissions routed through the German portal. Existing EU single-assessment submissions are unaffected."},
-  {country:"ES", flag:"🇪🇸", auth:"AEMPS", subject:"Shortages & recalls", impact:"med", date:"2026-08-05",
-   title:"Revised medicine-shortage notification obligations",
-   sum:"AEMPS shortened the advance-notice window for anticipated supply disruptions and expanded the product scope. MAHs must update their Spanish notification workflows."},
-  {country:"EU", flag:"🇪🇺", auth:"EMA", subject:"GVP modules", impact:"med", date:"2026-08-04",
-   title:"GVP inspection procedure — updated conduct guidance",
-   sum:"EMA revised the procedural guidance for pharmacovigilance inspections, adding detail on remote inspection evidence and record-retention expectations."},
-  {country:"IT", flag:"🇮🇹", auth:"AIFA", subject:"Labelling & SmPC", impact:"low", date:"2026-08-03",
-   title:"Linguistic requirements for Italian package leaflets",
-   sum:"AIFA clarified formatting and readability requirements for Italian-language leaflets. Low operational impact; affects new submissions and major variations only."},
-  {country:"NL", flag:"🇳🇱", auth:"CBG-MEB", subject:"Clinical trials (CTR)", impact:"med", date:"2026-08-02",
-   title:"Alignment of national safety-reporting timelines with CTR",
-   sum:"CBG-MEB aligned national expedited safety-reporting timelines with the CTR framework, removing a national divergence for trials conducted in the Netherlands."},
-  {country:"IE", flag:"🇮🇪", auth:"HPRA", subject:"Fees & guidance", impact:"low", date:"2026-08-01",
-   title:"Annual update to RMP and variation fees",
-   sum:"HPRA published its annual fee schedule, with modest increases to risk-management-plan assessment and variation fees effective from September."},
-  {country:"EU", flag:"🇪🇺", auth:"EUR-Lex", subject:"Falsified medicines", impact:"med", date:"2026-07-31",
-   title:"Amendment to Delegated Regulation on safety features (FMD)",
-   sum:"A delegated act amends technical requirements for the unique identifier and anti-tampering device. Manufacturers and MAHs should review serialisation and pack artwork impact."},
-  {country:"SE", flag:"🇸🇪", auth:"Läkemedelsverket", subject:"Shortages & recalls", impact:"low", date:"2026-07-30",
-   title:"Streamlined national recall notification form",
-   sum:"The Swedish agency simplified its recall notification form and moved submissions online. Administrative change with low compliance impact."}
-];
-
-// Live feed wiring: ships with SAMPLE (never blank) then swaps in the real
-// ingested items from /api/updates. Falls back to SAMPLE if the API is empty.
-let DATA = SAMPLE;
+// Only live items are ever shown. FEED is "loading", "live", "empty" or "unavailable".
+let FEED = "loading";
+let DATA = [];
 const FLAGS = {EU:"🇪🇺",AT:"🇦🇹",BE:"🇧🇪",BG:"🇧🇬",HR:"🇭🇷",CY:"🇨🇾",CZ:"🇨🇿",DK:"🇩🇰",EE:"🇪🇪",FI:"🇫🇮",FR:"🇫🇷",DE:"🇩🇪",GR:"🇬🇷",EL:"🇬🇷",HU:"🇭🇺",IE:"🇮🇪",IT:"🇮🇹",LV:"🇱🇻",LT:"🇱🇹",LU:"🇱🇺",MT:"🇲🇹",NL:"🇳🇱",PL:"🇵🇱",PT:"🇵🇹",RO:"🇷🇴",SK:"🇸🇰",SI:"🇸🇮",ES:"🇪🇸",SE:"🇸🇪",IS:"🇮🇸",NO:"🇳🇴",LI:"🇱🇮",GB:"🇬🇧",UK:"🇬🇧"};
 const flagFor = c => FLAGS[(c||"").toUpperCase()] || "🏳️";
 
@@ -249,6 +210,7 @@ function render(){
     (!q||(d.title+" "+d.sum+" "+d.auth).toLowerCase().includes(q)));
   rows.sort((a,b)=>b.date.localeCompare(a.date));
   const feed=document.getElementById("feed");
+  if(FEED!=="live"){feed.innerHTML=`<div class="empty">${FEED==="loading"?"Loading the live feed…":FEED==="empty"?"No updates have been captured yet.":"The live feed is not available right now. Nothing shown here can be relied on as a complete record. Please try again shortly."}</div>`;return;}
   if(!rows.length){feed.innerHTML=`<div class="empty">No updates match these filters. Try widening your country or subject selection.</div>`;return;}
   feed.innerHTML = rows.map(d=>`
     <div class="item">
@@ -279,14 +241,15 @@ function init(){ refreshFilters(); updateStats(); render(); }
 
 async function loadLive(){
   try{
-    const r=await fetch("/api/updates"); if(!r.ok) return;
+    const r=await fetch("/api/updates"); if(!r.ok) throw new Error("HTTP "+r.status);
     const j=await r.json();
+    FEED=j.source||"unavailable";
     if(j && j.count>0 && Array.isArray(j.updates)){
       DATA = j.updates.map(u=>({country:u.country, flag:flagFor(u.country), auth:u.authority,
-        subject:u.subject, impact:u.impact, date:u.date, title:u.title, sum:u.summary, url:u.source_url}));
-      init();
+        subject:u.subject, impact:u.impact, date:u.date, title:u.title, sum:u.summary, url:u.source_url, mode:u.mode}));
     }
-  }catch(e){}
+  }catch(e){ FEED="unavailable"; DATA=[]; }
+  init();
 }
 // ---- views + prices layer ----
 let pricesLoaded = false;
