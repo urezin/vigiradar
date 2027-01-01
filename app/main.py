@@ -259,7 +259,7 @@ def medical_literature_page(session: str | None = Cookie(default=None, alias=aut
 
 @app.get("/health")
 def health():
-    out = {"status": "ok", "billing_enabled": settings.billing_enabled,
+    out = {"status": "ok", "version": (os.getenv("RENDER_GIT_COMMIT") or "")[:7], "billing_enabled": settings.billing_enabled,
            "ai_enabled": bool(settings.anthropic_api_key), "email_enabled": settings.email_enabled}
     try:
         from . import scheduler, portal_pages
