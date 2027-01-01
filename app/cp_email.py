@@ -136,6 +136,25 @@ GUIDES = [
 ]
 
 
+def _cp_news(days: int = 1) -> list[tuple[str, str, str]]:
+    """Stories CompePharma published today or yesterday, from its RSS feed. Never blocks the email."""
+    try:
+        import httpx
+        from datetime import timedelta
+        from email.utils import parsedate_to_datetime
+        from xml.etree import ElementTree as ET
+        r = httpx.get(f"{CP}/feed.xml", timeout=15)
+        since = date.today() - timedelta(days=days)
+        out = []
+        for i in ET.fromstring(r.content).iter("item"):
+            u = i.findtext("link") or ""
+            if u.startswith(CP + "/news/") and parsedate_to_datetime(i.findtext("pubDate")).date() >= since:
+                out.append((i.findtext("title") or "", u, i.findtext("description") or ""))
+        return out[:4]
+    except Exception:
+        return []
+
+
 def render_cp_daily(email: str = "") -> tuple[str, str, int]:
     """Coming FDA dates, new official filings (each linked to the original document) and one guide."""
     from . import news_pages as np_
@@ -152,10 +171,14 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
     except Exception:
         biz = []
     biz = [b for b in biz if str(b.get("source_url") or "").startswith("http")][:12]
+    news = _cp_news()
     row = '<tr><td style="padding:9px 0;border-bottom:1px solid #dde4e3;font:15px/1.45 system-ui">'
     h = '<h2 style="font:800 19px system-ui;margin:26px 0 4px">'
     table = '<table style="width:100%;border-collapse:collapse">'
     sec = ""
+    if news:
+        sec += h + "From the newsroom</h2>" + table + "".join(
+            f'{row}<a href="{_e(u)}?{utm}" style="{_A};font-size:17px">{_e(t)}</a><br>{_e(d)}</td></tr>' for t, u, d in news) + "</table>"
     if dates:
         sec += (h + "Coming FDA dates</h2>" + table + "".join(
             f'{row}<b>{_e(day(d["date"]))}</b> {_e(d.get("title"))}<br><span style="color:#56636b;font-size:13px">'
@@ -177,8 +200,8 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
 <p style="margin-top:24px"><a href="{CP}/tools?{utm}" style="{_A}">Open the calculators</a></p>
 <p style="font-size:12px;color:#56636b;margin-top:18px">Published by PQRA, Marousi, Athens. Filing titles are made with AI assistance: always read the original.
 Goal dates are targets and can move. Not investment advice. <a href="{_e(unsub)}" style="color:#56636b">Unsubscribe</a></p></div></div>"""
-    lead = f"{dates[0].get('title')}, FDA date {day(dates[0]['date'])}" if dates else (biz[0]["title"] if biz else title)
-    return f"CompePharma: {lead[:90]}", html_, len(dates) + len(biz) + 1
+    lead = news[0][0] if news else f"{dates[0].get('title')}, FDA date {day(dates[0]['date'])}" if dates else (biz[0]["title"] if biz else title)
+    return f"CompePharma: {lead[:90]}", html_, len(news) + len(dates) + len(biz) + 1
 
 
 # --- sending ---------------------------------------------------------------------------
