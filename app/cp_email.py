@@ -177,7 +177,7 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
 <p style="margin-top:24px"><a href="{CP}/tools?{utm}" style="{_A}">Open the calculators</a></p>
 <p style="font-size:12px;color:#56636b;margin-top:18px">Published by PQRA, Marousi, Athens. Filing titles are made with AI assistance: always read the original.
 Goal dates are targets and can move. Not investment advice. <a href="{_e(unsub)}" style="color:#56636b">Unsubscribe</a></p></div></div>"""
-    lead = f"{dates[0].get("title")}, FDA date {day(dates[0]['date'])}" if dates else (biz[0]["title"] if biz else title)
+    lead = f"{dates[0].get('title')}, FDA date {day(dates[0]['date'])}" if dates else (biz[0]["title"] if biz else title)
     return f"CompePharma: {lead[:90]}", html_, len(dates) + len(biz) + 1
 
 
