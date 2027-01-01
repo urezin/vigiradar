@@ -143,7 +143,8 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
     utm = "utm_source=cp_daily&utm_medium=email"
     day = lambda s: date.fromisoformat(str(s)[:10]).strftime("%d %b %Y")
     try:
-        dates = json.loads(pp.api_ticker(limit=6, region="US").body).get("items", [])
+        dates = json.loads(pp.api_ticker(limit=30, region="US").body).get("items", [])
+        dates = [d for d in dates if not re.search(r"tobacco|medical devices|devices? panel|food advisory|cosmetic", str(d.get("name")), re.I)][:6]
     except Exception:
         dates = []
     try:
