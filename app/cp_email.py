@@ -144,7 +144,7 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
     day = lambda s: date.fromisoformat(str(s)[:10]).strftime("%d %b %Y")
     try:
         dates = json.loads(pp.api_ticker(limit=30, region="US").body).get("items", [])
-        dates = [d for d in dates if not re.search(r"tobacco|medical devices|devices? panel|food advisory|cosmetic", str(d.get("name")), re.I)][:6]
+        dates = [d for d in dates if not re.search(r"tobacco|medical devices|devices? panel|food advisory|cosmetic", str(d.get("title")), re.I)][:6]
     except Exception:
         dates = []
     try:
@@ -158,7 +158,7 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
     sec = ""
     if dates:
         sec += (h + "Coming FDA dates</h2>" + table + "".join(
-            f'{row}<b>{_e(day(d["date"]))}</b> {_e(d.get("name"))}<br><span style="color:#56636b;font-size:13px">'
+            f'{row}<b>{_e(day(d["date"]))}</b> {_e(d.get("title"))}<br><span style="color:#56636b;font-size:13px">'
             f'{"Goal date (PDUFA)" if d.get("label") == "PDUFA" else "Advisory committee meeting" if "AdComm" in str(d.get("label")) else _e(d.get("label"))}</span></td></tr>'
             for d in dates) + f'</table><p><a href="{CP}/calendar?{utm}" style="{_A}">All coming dates</a></p>')
     if biz:
@@ -177,7 +177,7 @@ def render_cp_daily(email: str = "") -> tuple[str, str, int]:
 <p style="margin-top:24px"><a href="{CP}/tools?{utm}" style="{_A}">Open the calculators</a></p>
 <p style="font-size:12px;color:#56636b;margin-top:18px">Published by PQRA, Marousi, Athens. Filing titles are made with AI assistance: always read the original.
 Goal dates are targets and can move. Not investment advice. <a href="{_e(unsub)}" style="color:#56636b">Unsubscribe</a></p></div></div>"""
-    lead = f"{dates[0].get('name')}, FDA date {day(dates[0]['date'])}" if dates else (biz[0]["title"] if biz else title)
+    lead = f"{dates[0].get("title")}, FDA date {day(dates[0]['date'])}" if dates else (biz[0]["title"] if biz else title)
     return f"CompePharma: {lead[:90]}", html_, len(dates) + len(biz) + 1
 
 
