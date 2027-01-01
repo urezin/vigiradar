@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import date
 
 from fastapi import APIRouter
 from fastapi.responses import PlainTextResponse
@@ -45,13 +44,11 @@ def _submit(base: str, urls: list[str]) -> dict:
 
 
 def ping_fresh(hours: int = 3) -> dict:
-    from . import news_pages as np_, articles as art
+    from . import news_pages as np_
     from .config import settings
     base = (settings.app_base_url or "https://vigi-eye.com").rstrip("/")
     if "localhost" in base or "127.0.0.1" in base:
         return {"skipped": "local"}
     out = {"vigieye": _submit(base, np_.fresh_urls(hours))}
-    today = date.today().isoformat()
-    cp_urls = [f"{CP}/insights/{a['slug']}" for a in art.cp_list(40) if a.get("date") == today]
-    out["compepharma"] = _submit(CP, cp_urls + [f"{CP}/", f"{CP}/insights"])
+    out["compepharma"] = _submit(CP, [f"{CP}/", f"{CP}/calendar"])   # the daily-changing pages; guides are in the sitemap
     return out

@@ -20,6 +20,7 @@ Admin (X-Admin-Token): /admin/portal/ingest, /admin/portal/status,
 from __future__ import annotations
 from . import llm_router
 
+import os
 import re
 
 import hashlib
@@ -899,6 +900,9 @@ def analyse_week(week_end: date | None = None) -> dict:
 
 # --- admin --------------------------------------------------------------------
 
+# CompePharma's automatic texts (articles a day / rewritten filings a run). Both off by default.
+_CP_DAILY = int(os.getenv("CP_DAILY_TARGET", "0") or 0)
+_CP_STORIES = int(os.getenv("CP_STORIES_PER_RUN", "0") or 0)
 _JOB = {"running": False, "started": None, "finished": None, "result": None, "step": None}
 
 
@@ -931,11 +935,12 @@ def _run_job(steps: list[str]):
                 _JOB["result"]["stories"] = story_mod.run(limit=30)
                 _JOB["step"] = "cp_stories"
                 try:
-                    _JOB["result"]["cp_stories"] = story_mod.run_cp(limit=5)   # ~60 a day; newest first
+                    # off since 1 Jan 2027: CompePharma links to the official documents and no longer rewrites them
+                    _JOB["result"]["cp_stories"] = story_mod.run_cp(limit=_CP_STORIES) if _CP_STORIES else {"off": True}
                 except Exception as e:
                     _JOB["result"]["cp_stories"] = {"error": f"{type(e).__name__}: {e}"}
-                # CompePharma Insights: one new piece every 2-hourly run, up to the day's 10, so the site gets
-                # fresh analysis/opinion through the day rather than one batch at dawn.
+                # CompePharma's automatic daily articles are off by default (Google AdSense: low-value content).
+                # Set CP_DAILY_TARGET=10 to switch them back on, one new piece per 2-hourly run.
                 _JOB["step"] = "cp_articles"
                 try:
                     from . import articles as art_mod, earnings as earn_mod
@@ -943,7 +948,7 @@ def _run_job(steps: list[str]):
                         _JOB["result"]["earnings_ingest"] = earn_mod.ingest(days=3, max_docs=20)
                     except Exception as e:
                         _JOB["result"]["earnings_ingest"] = {"error": f"{type(e).__name__}: {e}"}
-                    _JOB["result"]["cp_articles"] = art_mod.generate_cp_daily(target=10, max_new=1)
+                    _JOB["result"]["cp_articles"] = (art_mod.generate_cp_daily(target=_CP_DAILY, max_new=1) if _CP_DAILY else {"off": True})
                 except Exception as e:
                     _JOB["result"]["cp_articles"] = {"error": f"{type(e).__name__}: {e}"}
             elif s == "analyse":
@@ -959,7 +964,7 @@ def _run_job(steps: list[str]):
                 except Exception as e:
                     _JOB["result"]["earnings_ingest"] = {"error": f"{type(e).__name__}: {e}"}
                 _JOB["step"] = "cp_articles"
-                _JOB["result"]["cp_articles_daily"] = art_mod.generate_cp_daily(target=10, max_new=1)   # rest come 1 per 2-hourly run
+                _JOB["result"]["cp_articles_daily"] = (art_mod.generate_cp_daily(target=_CP_DAILY, max_new=1) if _CP_DAILY else {"off": True})   # rest come 1 per 2-hourly run
         _JOB["step"] = "indexnow"
         try:
             from . import indexnow as _inx
